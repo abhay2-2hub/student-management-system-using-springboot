@@ -1,0 +1,758 @@
+{
+  "session_years": [
+    {
+      "id": 1,
+      "session_start_year": "2018-06-01",
+      "session_end_year": "2020-06-30"
+    },
+    {
+      "id": 2,
+      "session_start_year": "2020-06-01",
+      "session_end_year": "2022-06-30"
+    }
+  ],
+  "courses": [
+    {
+      "id": 1,
+      "course_name": "BBA",
+      "created_at": "2020-06-26 16:02:21.801590",
+      "updated_at": "2020-06-26 16:02:21.801622"
+    },
+    {
+      "id": 2,
+      "course_name": "MBA",
+      "created_at": "2020-06-26 16:02:24.645198",
+      "updated_at": "2020-06-26 16:02:24.645230"
+    },
+    {
+      "id": 3,
+      "course_name": "Bsc. IT",
+      "created_at": "2020-06-26 16:02:31.233938",
+      "updated_at": "2020-06-26 16:02:31.233965"
+    },
+    {
+      "id": 4,
+      "course_name": "Msc.IT",
+      "created_at": "2020-06-26 16:02:35.928695",
+      "updated_at": "2020-06-26 16:02:35.928724"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "email": "admin@gmail.com",
+      "first_name": "Abhay",
+      "last_name": "Choudhary",
+      "user_type": "1",
+      "is_active": 1,
+      "is_staff": 1,
+      "is_superuser": 1,
+      "last_login": "2020-07-09 16:47:21.124536",
+      "date_joined": "2020-06-26 16:01:24.183536"
+    },
+    {
+      "id": 2,
+      "username": "kunifi",
+      "email": "cihezymo@mailinator.net",
+      "first_name": "Ivor",
+      "last_name": "Burch",
+      "user_type": "2",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-06-26 16:01:46.478995"
+    },
+    {
+      "id": 3,
+      "username": "rizubin",
+      "email": "tafu@mailinator.net",
+      "first_name": "Gretchen",
+      "last_name": "Powell",
+      "user_type": "2",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-06-26 16:01:49.262524"
+    },
+    {
+      "id": 4,
+      "username": "staff",
+      "email": "staff@gmail.com",
+      "first_name": "Staff",
+      "last_name": "Kumar",
+      "user_type": "2",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": "2020-07-09 16:45:12.949585",
+      "date_joined": "2020-06-26 16:02:09.012702"
+    },
+    {
+      "id": 5,
+      "username": "student",
+      "email": "student@gmail.com",
+      "first_name": "Student",
+      "last_name": "Hero",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": "2020-07-09 16:45:25.667954",
+      "date_joined": "2020-06-26 16:07:55.473617"
+    },
+    {
+      "id": 6,
+      "username": "gyxupuhuv",
+      "email": "pymujemav@mailinator.net",
+      "first_name": "Wanda",
+      "last_name": "Copeland",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-06-26 16:08:04.571758"
+    },
+    {
+      "id": 7,
+      "username": "student2",
+      "email": "student2@gmail.com",
+      "first_name": "Nichole",
+      "last_name": "Franklin",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": "2020-07-03 07:37:45.461757",
+      "date_joined": "2020-07-01 09:01:18.273324"
+    },
+    {
+      "id": 8,
+      "username": "viwedow",
+      "email": "luqoj@mailinator.net",
+      "first_name": "Alan",
+      "last_name": "Decker",
+      "user_type": "2",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-05 11:54:52.154700"
+    },
+    {
+      "id": 9,
+      "username": "nybovani",
+      "email": "vubagocady@mailinator.com",
+      "first_name": "Ryan",
+      "last_name": "William",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-05 11:55:02.866060"
+    },
+    {
+      "id": 10,
+      "username": "hunurezomi",
+      "email": "dobezyxacy@mailinator.net",
+      "first_name": "Mohammad",
+      "last_name": "Golden",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-05 11:55:06.268477"
+    },
+    {
+      "id": 11,
+      "username": "cesohigaqo",
+      "email": "kiso@mailinator.com",
+      "first_name": "Ifeoma",
+      "last_name": "Collier",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-05 11:55:10.039949"
+    },
+    {
+      "id": 12,
+      "username": "tywifajak",
+      "email": "gixakibag@mailinator.net",
+      "first_name": "Irene",
+      "last_name": "Galloway",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-05 11:55:13.398916"
+    },
+    {
+      "id": 13,
+      "username": "givudu",
+      "email": "ponec@mailinator.net",
+      "first_name": "Larissa",
+      "last_name": "Grimes",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-05 11:55:16.599419"
+    },
+    {
+      "id": 14,
+      "username": "tacig",
+      "email": "tejeso@mailinator.com",
+      "first_name": "Cullen",
+      "last_name": "Curry",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-05 13:40:32.495345"
+    },
+    {
+      "id": 15,
+      "username": "cuqenana",
+      "email": "rynex@mailinator.com",
+      "first_name": "Skyler",
+      "last_name": "Carter",
+      "user_type": "2",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-07 15:15:21.665325"
+    },
+    {
+      "id": 16,
+      "username": "misola",
+      "email": "caracax@mailinator.net",
+      "first_name": "Fulton",
+      "last_name": "Strong",
+      "user_type": "2",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-07 15:15:26.156118"
+    },
+    {
+      "id": 17,
+      "username": "xokefy",
+      "email": "tamozylo@mailinator.net",
+      "first_name": "Candice",
+      "last_name": "Blackburn",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-07 15:15:37.100534"
+    },
+    {
+      "id": 18,
+      "username": "sapijuwa",
+      "email": "guduh@mailinator.com",
+      "first_name": "Hoyt",
+      "last_name": "Simpson",
+      "user_type": "3",
+      "is_active": 1,
+      "is_staff": 0,
+      "is_superuser": 0,
+      "last_login": null,
+      "date_joined": "2020-07-07 15:15:41.685672"
+    }
+  ],
+  "admin_hods": [
+    {
+      "id": 1,
+      "admin_id": 1,
+      "created_at": "2020-06-26 16:01:24.308729",
+      "updated_at": "2020-06-26 16:01:24.311032"
+    }
+  ],
+  "staffs": [
+    {
+      "id": 1,
+      "admin_id": 2,
+      "address": "Nisi reiciendis pari",
+      "created_at": "2020-06-26 16:01:46.612400",
+      "updated_at": "2020-06-26 16:01:46.633497"
+    },
+    {
+      "id": 3,
+      "admin_id": 4,
+      "address": "Occaecat aut maiores2",
+      "created_at": "2020-06-26 16:02:09.150514",
+      "updated_at": "2020-07-07 14:46:32.180326"
+    },
+    {
+      "id": 5,
+      "admin_id": 15,
+      "address": "Ut quos autem aliqui",
+      "created_at": "2020-07-07 15:15:21.795431",
+      "updated_at": "2020-07-07 15:15:21.816603"
+    },
+    {
+      "id": 6,
+      "admin_id": 16,
+      "address": "Voluptatem consecte",
+      "created_at": "2020-07-07 15:15:26.284846",
+      "updated_at": "2020-07-07 15:15:26.291794"
+    }
+  ],
+  "subjects": [
+    {
+      "id": 1,
+      "subject_name": "PHP",
+      "course_id": 3,
+      "staff_id": 4,
+      "created_at": "2020-06-26 16:03:11.580536",
+      "updated_at": "2020-06-26 16:03:11.580574"
+    },
+    {
+      "id": 2,
+      "subject_name": "Python",
+      "course_id": 3,
+      "staff_id": 4,
+      "created_at": "2020-06-26 16:03:18.923926",
+      "updated_at": "2020-06-26 16:03:18.923985"
+    },
+    {
+      "id": 3,
+      "subject_name": "Finance",
+      "course_id": 1,
+      "staff_id": 2,
+      "created_at": "2020-07-03 08:26:56.663451",
+      "updated_at": "2020-07-03 08:26:56.663496"
+    },
+    {
+      "id": 4,
+      "subject_name": "Micro Finance",
+      "course_id": 2,
+      "staff_id": 2,
+      "created_at": "2020-07-05 13:25:08.878218",
+      "updated_at": "2020-07-05 13:25:08.878255"
+    },
+    {
+      "id": 5,
+      "subject_name": "Entrepreneurship",
+      "course_id": 2,
+      "staff_id": 2,
+      "created_at": "2020-07-05 13:25:18.353760",
+      "updated_at": "2020-07-05 13:25:18.353804"
+    },
+    {
+      "id": 8,
+      "subject_name": "java",
+      "course_id": 2,
+      "staff_id": 4,
+      "created_at": "2026-12-04 07:54:32.086734",
+      "updated_at": "2026-12-04 07:54:32.086793"
+    }
+  ],
+  "students": [
+    {
+      "id": 1,
+      "admin_id": 5,
+      "gender": "Female",
+      "profile_pic": "/media/Vijay%20Thapa%20Pro.jpg",
+      "address": "Maxime voluptates porro iste temporibus velit odio",
+      "course_id": 3,
+      "session_year_id": 1,
+      "created_at": "2020-06-26 16:07:55.683155",
+      "updated_at": "2020-07-07 14:44:13.981993"
+    },
+    {
+      "id": 2,
+      "admin_id": 6,
+      "gender": "Female",
+      "profile_pic": "",
+      "address": "Error quia tempora est dolor libero qui iusto ea",
+      "course_id": 3,
+      "session_year_id": 1,
+      "created_at": "2020-06-26 16:08:04.811906",
+      "updated_at": "2020-06-26 16:08:04.822403"
+    },
+    {
+      "id": 3,
+      "admin_id": 7,
+      "gender": "Female",
+      "profile_pic": "",
+      "address": "Consequatur sed reprehenderit exercitationem fug",
+      "course_id": 4,
+      "session_year_id": 2,
+      "created_at": "2020-07-01 09:01:18.413862",
+      "updated_at": "2020-07-01 09:01:18.438591"
+    },
+    {
+      "id": 4,
+      "admin_id": 9,
+      "gender": "Female",
+      "profile_pic": "",
+      "address": "Quis soluta sed ipsum officia excepturi et sint i",
+      "course_id": 2,
+      "session_year_id": 2,
+      "created_at": "2020-07-05 11:55:02.981398",
+      "updated_at": "2020-07-05 11:55:02.989327"
+    },
+    {
+      "id": 6,
+      "admin_id": 11,
+      "gender": "Female",
+      "profile_pic": "",
+      "address": "Vel in quis aut velit obcaecati et adipisicing bla",
+      "course_id": 3,
+      "session_year_id": 2,
+      "created_at": "2020-07-05 11:55:10.168926",
+      "updated_at": "2020-07-05 11:55:10.177695"
+    },
+    {
+      "id": 7,
+      "admin_id": 12,
+      "gender": "Female",
+      "profile_pic": "",
+      "address": "Minus mollit laudantium quaerat aut minus id iru",
+      "course_id": 2,
+      "session_year_id": 2,
+      "created_at": "2020-07-05 11:55:13.538502",
+      "updated_at": "2020-07-05 11:55:13.545620"
+    },
+    {
+      "id": 8,
+      "admin_id": 13,
+      "gender": "Female",
+      "profile_pic": "",
+      "address": "Et est voluptatum asperiores ipsum iure cumque qua",
+      "course_id": 2,
+      "session_year_id": 2,
+      "created_at": "2020-07-05 11:55:16.731160",
+      "updated_at": "2020-07-05 11:55:16.739987"
+    },
+    {
+      "id": 10,
+      "admin_id": 17,
+      "gender": "Female",
+      "profile_pic": "",
+      "address": "Non necessitatibus voluptas laboriosam labore lab",
+      "course_id": 3,
+      "session_year_id": 2,
+      "created_at": "2020-07-07 15:15:37.211121",
+      "updated_at": "2020-07-07 15:15:37.218357"
+    }
+  ],
+  "attendances": [
+    {
+      "id": 1,
+      "subject_id": 2,
+      "attendance_date": "2020-06-26",
+      "session_year_id": 1,
+      "created_at": "2020-06-26 16:08:33.616027",
+      "updated_at": "2020-06-26 16:08:33.616058"
+    },
+    {
+      "id": 2,
+      "subject_id": 2,
+      "attendance_date": "2020-06-26",
+      "session_year_id": 1,
+      "created_at": "2020-06-26 16:17:21.835165",
+      "updated_at": "2020-06-26 16:17:21.835215"
+    },
+    {
+      "id": 3,
+      "subject_id": 2,
+      "attendance_date": "2020-06-26",
+      "session_year_id": 1,
+      "created_at": "2020-06-26 16:24:18.201475",
+      "updated_at": "2020-06-26 16:24:18.201504"
+    },
+    {
+      "id": 4,
+      "subject_id": 2,
+      "attendance_date": "2020-06-26",
+      "session_year_id": 1,
+      "created_at": "2020-06-26 16:27:08.896127",
+      "updated_at": "2020-06-26 16:27:08.896152"
+    },
+    {
+      "id": 5,
+      "subject_id": 2,
+      "attendance_date": "2020-06-25",
+      "session_year_id": 1,
+      "created_at": "2020-06-26 16:30:06.433807",
+      "updated_at": "2020-06-26 16:30:06.433840"
+    },
+    {
+      "id": 6,
+      "subject_id": 1,
+      "attendance_date": "2020-06-26",
+      "session_year_id": 1,
+      "created_at": "2020-06-26 17:57:00.495238",
+      "updated_at": "2020-06-26 17:57:00.495268"
+    }
+  ],
+  "attendance_reports": [
+    {
+      "id": 1,
+      "student_id": 1,
+      "attendance_id": 1,
+      "status": 0,
+      "created_at": "2020-06-26 16:08:33.624682",
+      "updated_at": "2020-06-30 16:05:09.120433"
+    },
+    {
+      "id": 2,
+      "student_id": 2,
+      "attendance_id": 1,
+      "status": 0,
+      "created_at": "2020-06-26 16:08:33.628538",
+      "updated_at": "2020-06-30 16:05:09.146564"
+    },
+    {
+      "id": 3,
+      "student_id": 1,
+      "attendance_id": 2,
+      "status": 1,
+      "created_at": "2020-06-26 16:17:21.845000",
+      "updated_at": "2020-06-26 16:17:21.845040"
+    },
+    {
+      "id": 4,
+      "student_id": 2,
+      "attendance_id": 2,
+      "status": 1,
+      "created_at": "2020-06-26 16:17:21.849141",
+      "updated_at": "2020-06-26 16:17:21.849193"
+    },
+    {
+      "id": 5,
+      "student_id": 1,
+      "attendance_id": 3,
+      "status": 1,
+      "created_at": "2020-06-26 16:24:18.211398",
+      "updated_at": "2020-06-26 16:24:18.211459"
+    },
+    {
+      "id": 6,
+      "student_id": 2,
+      "attendance_id": 3,
+      "status": 1,
+      "created_at": "2020-06-26 16:24:18.215012",
+      "updated_at": "2020-06-26 16:24:18.215053"
+    },
+    {
+      "id": 7,
+      "student_id": 1,
+      "attendance_id": 4,
+      "status": 1,
+      "created_at": "2020-06-26 16:27:08.904696",
+      "updated_at": "2020-06-26 16:27:08.904736"
+    },
+    {
+      "id": 8,
+      "student_id": 2,
+      "attendance_id": 4,
+      "status": 1,
+      "created_at": "2020-06-26 16:27:08.908110",
+      "updated_at": "2020-06-26 16:27:08.908141"
+    },
+    {
+      "id": 9,
+      "student_id": 1,
+      "attendance_id": 5,
+      "status": 1,
+      "created_at": "2020-06-26 16:30:06.444656",
+      "updated_at": "2020-06-26 16:30:06.444693"
+    },
+    {
+      "id": 10,
+      "student_id": 2,
+      "attendance_id": 5,
+      "status": 1,
+      "created_at": "2020-06-26 16:30:06.448450",
+      "updated_at": "2020-06-26 16:30:06.448486"
+    },
+    {
+      "id": 11,
+      "student_id": 1,
+      "attendance_id": 6,
+      "status": 1,
+      "created_at": "2020-06-26 17:57:00.505228",
+      "updated_at": "2020-07-05 08:23:12.108065"
+    },
+    {
+      "id": 12,
+      "student_id": 2,
+      "attendance_id": 6,
+      "status": 0,
+      "created_at": "2020-06-26 17:57:00.508831",
+      "updated_at": "2020-07-05 08:23:12.118057"
+    }
+  ],
+  "leave_report_students": [
+    {
+      "id": 1,
+      "student_id": 1,
+      "leave_date": "2020-07-10",
+      "leave_message": "For Marriage",
+      "leave_status": 1,
+      "created_at": "2020-07-01 06:01:04.097105",
+      "updated_at": "2020-07-03 08:01:17.371784"
+    },
+    {
+      "id": 2,
+      "student_id": 3,
+      "leave_date": "2020-07-25",
+      "leave_message": "Sick Leave",
+      "leave_status": 2,
+      "created_at": "2020-07-03 07:38:05.559033",
+      "updated_at": "2020-07-03 08:10:13.513671"
+    },
+    {
+      "id": 3,
+      "student_id": 3,
+      "leave_date": "2020-07-31",
+      "leave_message": "Marriage Leave for 2 days.",
+      "leave_status": 0,
+      "created_at": "2020-07-03 08:11:18.247232",
+      "updated_at": "2020-07-03 08:11:18.247284"
+    }
+  ],
+  "leave_report_staffs": [
+    {
+      "id": 1,
+      "staff_id": 3,
+      "leave_date": "2020-06-30",
+      "leave_message": "Attend Family Meeting",
+      "leave_status": 1,
+      "created_at": "2020-06-27 07:33:29.720364",
+      "updated_at": "2020-07-03 08:09:36.028087"
+    },
+    {
+      "id": 2,
+      "staff_id": 3,
+      "leave_date": "2004-01-01",
+      "leave_message": "Eum duis sed qui a c",
+      "leave_status": 2,
+      "created_at": "2020-06-27 07:34:25.290631",
+      "updated_at": "2020-07-03 08:10:44.983172"
+    },
+    {
+      "id": 3,
+      "staff_id": 3,
+      "leave_date": "1999-03-23",
+      "leave_message": "Laboris illo debitis",
+      "leave_status": 0,
+      "created_at": "2020-06-27 07:34:39.272401",
+      "updated_at": "2020-06-27 07:34:39.272436"
+    },
+    {
+      "id": 4,
+      "staff_id": 3,
+      "leave_date": "2020-06-30",
+      "leave_message": "Attend Family Event",
+      "leave_status": 0,
+      "created_at": "2020-06-27 07:35:06.933124",
+      "updated_at": "2020-06-27 07:35:06.933165"
+    }
+  ],
+  "feedback_students": [
+    {
+      "id": 1,
+      "student_id": 1,
+      "feedback": "Please bring some guest lecturers.",
+      "feedback_reply": "We'll try our best.",
+      "created_at": "2020-07-01 06:04:43.363306",
+      "updated_at": "2020-07-01 10:29:48.155417"
+    },
+    {
+      "id": 2,
+      "student_id": 3,
+      "feedback": "Test Feedback from New Student",
+      "feedback_reply": "Tested Successfully. Thanks!",
+      "created_at": "2020-07-01 09:01:45.379054",
+      "updated_at": "2020-07-01 10:30:16.325102"
+    },
+    {
+      "id": 3,
+      "student_id": 1,
+      "feedback": "Online courses should be interactive.\r\nAnd lectures should be recorded and published, so that the students who have missed the live zoom class can take the classes later.",
+      "feedback_reply": "",
+      "created_at": "2020-07-08 10:53:56.474974",
+      "updated_at": "2020-07-08 10:53:56.475044"
+    }
+  ],
+  "feedback_staffs": [
+    {
+      "id": 1,
+      "staff_id": 3,
+      "feedback": "Adding Smart board",
+      "feedback_reply": "We'll consider it in new Session. Thanks!",
+      "created_at": "2020-06-27 08:26:29.094417",
+      "updated_at": "2020-07-01 10:37:49.494683"
+    },
+    {
+      "id": 2,
+      "staff_id": 3,
+      "feedback": "Test Feedback 2",
+      "feedback_reply": "Test Reply.",
+      "created_at": "2020-07-01 10:35:37.901147",
+      "updated_at": "2020-07-01 10:37:15.897545"
+    },
+    {
+      "id": 3,
+      "staff_id": 3,
+      "feedback": "This is Third Feedback.",
+      "feedback_reply": "Okay, I'll Reply here.",
+      "created_at": "2020-07-01 10:39:41.836873",
+      "updated_at": "2020-07-01 10:39:59.592658"
+    },
+    {
+      "id": 4,
+      "staff_id": 3,
+      "feedback": "We need a better and secure Learning Management System.\r\nIt'll help to deliver educational contents easily and also helps to monitor the progress of students.",
+      "feedback_reply": "",
+      "created_at": "2020-07-08 10:52:47.685706",
+      "updated_at": "2020-07-08 10:52:47.685744"
+    }
+  ],
+  "student_results": [
+    {
+      "id": 1,
+      "student_id": 1,
+      "subject_id": 1,
+      "subject_exam_marks": 60.0,
+      "subject_assignment_marks": 55.0,
+      "created_at": "2020-07-07 05:40:29.583150",
+      "updated_at": "2020-07-07 14:46:47.159190"
+    },
+    {
+      "id": 2,
+      "student_id": 6,
+      "subject_id": 1,
+      "subject_exam_marks": 68.0,
+      "subject_assignment_marks": 50.0,
+      "created_at": "2020-07-07 05:41:40.091522",
+      "updated_at": "2020-07-07 05:41:40.091565"
+    },
+    {
+      "id": 3,
+      "student_id": 2,
+      "subject_id": 1,
+      "subject_exam_marks": 60.0,
+      "subject_assignment_marks": 50.0,
+      "created_at": "2020-07-07 05:48:19.201166",
+      "updated_at": "2020-07-07 05:48:19.201211"
+    }
+  ]
+}

@@ -1,34 +1,90 @@
 import { apiFetch, BACKEND_ORIGIN } from "../api.js";
-import { esc, fmtDate, leaveBadge, openModal, renderBarList, renderKpis, renderStackedBarList, toast } from "../ui.js";
+import {
+  confirmModal,
+  esc,
+  fmtDate,
+  fmtDateTime,
+  icon,
+  leaveBadge,
+  openModal,
+  renderBarList,
+  renderKpis,
+  renderSkeleton,
+  renderStackedBarList,
+  toast,
+} from "../ui.js";
+
+function auditStatusBadge(status) {
+  if (status === "SUCCESS") return `<span class="badge badge-ok">SUCCESS</span>`;
+  if (status === "DENIED") return `<span class="badge badge-danger">DENIED</span>`;
+  if (status === "FAILURE") return `<span class="badge badge-warn">FAILURE</span>`;
+  return `<span class="badge badge-neutral">${esc(status || "UNKNOWN")}</span>`;
+}
+
+const AUDIT_ACTIONS = [
+  "ALL",
+  "LOGIN_SUCCESS",
+  "LOGIN_FAILURE",
+  "LOGOUT",
+  "PROFILE_UPDATE",
+  "STAFF_CREATE",
+  "STAFF_UPDATE",
+  "STAFF_DELETE",
+  "STUDENT_CREATE",
+  "STUDENT_UPDATE",
+  "STUDENT_DELETE",
+  "COURSE_CREATE",
+  "COURSE_UPDATE",
+  "COURSE_DELETE",
+  "SUBJECT_CREATE",
+  "SUBJECT_UPDATE",
+  "SUBJECT_DELETE",
+  "SESSION_CREATE",
+  "SESSION_UPDATE",
+  "SESSION_DELETE",
+  "ATTENDANCE_CREATE",
+  "ATTENDANCE_UPDATE",
+  "RESULT_UPSERT",
+  "LEAVE_APPLY",
+  "LEAVE_APPROVE",
+  "LEAVE_REJECT",
+  "FEEDBACK_SUBMIT",
+  "FEEDBACK_REPLY",
+  "ACCESS_DENIED",
+  "AUTH_REQUIRED",
+];
+
+const AUDIT_STATUSES = ["ALL", "SUCCESS", "FAILURE", "DENIED"];
 
 export const ADMIN_NAV = [
   {
     group: "Overview",
     items: [
-      { id: "overview", label: "Dashboard" },
-      { id: "attendance", label: "Attendance Records" },
+      { id: "overview", label: "Dashboard", icon: "dashboard" },
+      { id: "attendance", label: "Attendance Records", icon: "clipboard" },
+      { id: "audit-logs", label: "Audit Logs", icon: "shield" },
     ],
   },
   {
     group: "Directory",
     items: [
-      { id: "students", label: "Students" },
-      { id: "staff", label: "Staff" },
+      { id: "students", label: "Students", icon: "users" },
+      { id: "staff", label: "Staff", icon: "user" },
     ],
   },
   {
     group: "Academics",
     items: [
-      { id: "courses", label: "Courses" },
-      { id: "subjects", label: "Subjects" },
-      { id: "sessions", label: "Session Years" },
+      { id: "courses", label: "Courses", icon: "book" },
+      { id: "subjects", label: "Subjects", icon: "layers" },
+      { id: "sessions", label: "Session Years", icon: "calendar" },
     ],
   },
   {
     group: "Requests",
     items: [
-      { id: "leaves", label: "Leave Requests" },
-      { id: "feedback", label: "Feedback Inbox" },
+      { id: "leaves", label: "Leave Requests", icon: "calendar" },
+      { id: "feedback", label: "Feedback Inbox", icon: "mail" },
     ],
   },
 ];
@@ -47,6 +103,8 @@ export async function renderAdminPage(page, container, navigate) {
       return renderSessions(container);
     case "attendance":
       return renderAttendance(container);
+    case "audit-logs":
+      return renderAuditLogs(container);
     case "leaves":
       return renderLeaves(container);
     case "feedback":
@@ -58,7 +116,7 @@ export async function renderAdminPage(page, container, navigate) {
 }
 
 async function renderOverview(container, navigate) {
-  container.innerHTML = `<div class="panel"><div class="panel-body muted">Loading overview...</div></div>`;
+  container.innerHTML = `<div class="panel"><div class="panel-body">${renderSkeleton(4)}</div></div>`;
   const data = await apiFetch("/hod/dashboard/");
   const c = data.counts;
 
@@ -67,12 +125,22 @@ async function renderOverview(container, navigate) {
 
   container.innerHTML = `
     ${renderKpis([
-      { label: "Students", value: c.students },
-      { label: "Staff Members", value: c.staff },
-      { label: "Courses", value: c.courses },
-      { label: "Subjects", value: c.subjects },
-      { label: "Pending Leaves", value: pendingLeaves, note: `${c.pending_student_leaves} student, ${c.pending_staff_leaves} staff` },
-      { label: "Open Feedback", value: unrepliedFb, note: `${c.unreplied_student_feedback} student, ${c.unreplied_staff_feedback} staff` },
+      { label: "Students", value: c.students, icon: "users" },
+      { label: "Staff Members", value: c.staff, icon: "user" },
+      { label: "Courses", value: c.courses, icon: "book" },
+      { label: "Subjects", value: c.subjects, icon: "layers" },
+      {
+        label: "Pending Leaves",
+        value: pendingLeaves,
+        note: `${c.pending_student_leaves} student, ${c.pending_staff_leaves} staff`,
+        icon: "calendar",
+      },
+      {
+        label: "Open Feedback",
+        value: unrepliedFb,
+        note: `${c.unreplied_student_feedback} student, ${c.unreplied_staff_feedback} staff`,
+        icon: "mail",
+      },
     ])}
 
     <div class="grid-2">
@@ -125,7 +193,9 @@ async function renderOverview(container, navigate) {
               label: x.name,
               a: x.present,
               b: x.absent_or_leave,
-            }))
+            })),
+            "Present",
+            "Absent / Leave"
           )}
         </div>
       </div>
@@ -158,7 +228,7 @@ async function renderStaff(container) {
           <h2 class="panel-title">Staff Directory (${filtered.length})</h2>
           <div class="toolbar-group">
             <input type="search" class="input input-sm" id="staff-search" placeholder="Filter staff..." value="${esc(query)}" />
-            <button class="btn btn-primary btn-sm" id="add-staff-btn">Add Staff</button>
+            <button class="btn btn-primary btn-sm btn-icon" id="add-staff-btn">${icon("plus")} Add Staff</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -188,8 +258,10 @@ async function renderStaff(container) {
                     <td class="muted">${esc(s.address || "—")}</td>
                     <td class="mono muted">${fmtDate(s.date_joined)}</td>
                     <td>
-                      <button class="btn btn-sm" data-edit="${s.admin_id}">Edit</button>
-                      <button class="btn btn-sm btn-danger" data-del="${s.admin_id}">Delete</button>
+                      <div class="toolbar-group" style="flex-wrap:nowrap;">
+                        <button class="btn btn-sm btn-icon" data-edit="${s.admin_id}">${icon("edit")} Edit</button>
+                        <button class="btn btn-sm btn-danger btn-icon" data-del="${s.admin_id}">${icon("trash")} Delete</button>
+                      </div>
                     </td>
                   </tr>`
                       )
@@ -204,11 +276,12 @@ async function renderStaff(container) {
 
     const searchEl = container.querySelector("#staff-search");
     searchEl.addEventListener("input", (e) => {
+      const pos = e.target.selectionStart ?? e.target.value.length;
       query = e.target.value;
       draw();
       const refocused = container.querySelector("#staff-search");
       refocused.focus();
-      refocused.setSelectionRange(query.length, query.length);
+      refocused.setSelectionRange(pos, pos);
     });
 
     container.querySelector("#add-staff-btn").addEventListener("click", () => openStaffModal(null, load));
@@ -222,7 +295,13 @@ async function renderStaff(container) {
 
     container.querySelectorAll("[data-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (!confirm("Delete this staff account?")) return;
+        const ok = await confirmModal({
+          title: "Delete Staff Member",
+          message: "Delete this staff account?",
+          confirmLabel: "Delete",
+          danger: true,
+        });
+        if (!ok) return;
         try {
           await apiFetch(`/hod/staff/${btn.dataset.del}/`, { method: "DELETE" });
           toast("Staff removed.");
@@ -327,7 +406,7 @@ async function renderStudents(container) {
               ${courses.map((c) => `<option value="${c.id}" ${courseFilter === String(c.id) ? "selected" : ""}>${esc(c.course_name)}</option>`).join("")}
             </select>
             <input type="search" class="input input-sm" id="student-search" placeholder="Filter students..." value="${esc(query)}" />
-            <button class="btn btn-primary btn-sm" id="add-student-btn">Add Student</button>
+            <button class="btn btn-primary btn-sm btn-icon" id="add-student-btn">${icon("plus")} Add Student</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -349,21 +428,29 @@ async function renderStudents(container) {
                 filtered.length
                   ? filtered
                       .map((s) => {
-                        const picHtml = s.profile_pic
-                          ? `<img class="avatar-sm" src="${BACKEND_ORIGIN}${esc(s.profile_pic)}" alt="" /> `
-                          : "";
+                        const initials = (s.full_name || s.username || "S")
+                          .trim()
+                          .split(/\s+/)
+                          .slice(0, 2)
+                          .map((p) => p[0]?.toUpperCase() || "")
+                          .join("") || "S";
+                        const avatarHtml = s.profile_pic
+                          ? `<img class="avatar-sm" src="${BACKEND_ORIGIN}${esc(s.profile_pic)}" alt="${esc(s.full_name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" /><span class="avatar-initials" style="display:none;">${esc(initials)}</span>`
+                          : `<span class="avatar-initials">${esc(initials)}</span>`;
                         return `
                     <tr>
                       <td class="mono">${s.admin_id}</td>
-                      <td>${picHtml}${esc(s.full_name)}</td>
+                      <td><div class="student-cell">${avatarHtml}<span>${esc(s.full_name)}</span></div></td>
                       <td class="mono">${esc(s.username)}</td>
                       <td>${esc(s.email)}</td>
                       <td>${esc(s.course_name)}</td>
-                      <td class="mono">${esc(s.session_label)}</td>
+                      <td class="mono" style="white-space:nowrap;font-size:11.5px;">${esc(s.session_label)}</td>
                       <td>${esc(s.gender)}</td>
                       <td>
-                        <button class="btn btn-sm" data-edit="${s.admin_id}">Edit</button>
-                        <button class="btn btn-sm btn-danger" data-del="${s.admin_id}">Delete</button>
+                        <div class="toolbar-group" style="flex-wrap:nowrap;">
+                          <button class="btn btn-sm btn-icon" data-edit="${s.admin_id}">${icon("edit")} Edit</button>
+                          <button class="btn btn-sm btn-danger btn-icon" data-del="${s.admin_id}">${icon("trash")} Delete</button>
+                        </div>
                       </td>
                     </tr>`;
                       })
@@ -383,11 +470,12 @@ async function renderStudents(container) {
 
     const searchEl = container.querySelector("#student-search");
     searchEl.addEventListener("input", (e) => {
+      const pos = e.target.selectionStart ?? e.target.value.length;
       query = e.target.value;
       draw();
       const refocused = container.querySelector("#student-search");
       refocused.focus();
-      refocused.setSelectionRange(query.length, query.length);
+      refocused.setSelectionRange(pos, pos);
     });
 
     container.querySelector("#add-student-btn").addEventListener("click", () => {
@@ -407,7 +495,13 @@ async function renderStudents(container) {
 
     container.querySelectorAll("[data-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (!confirm("Delete this student account?")) return;
+        const ok = await confirmModal({
+          title: "Delete Student",
+          message: "Delete this student account?",
+          confirmLabel: "Delete",
+          danger: true,
+        });
+        if (!ok) return;
         try {
           await apiFetch(`/hod/students/${btn.dataset.del}/`, { method: "DELETE" });
           toast("Student removed.");
@@ -518,7 +612,7 @@ async function renderCourses(container) {
       <div class="panel">
         <div class="panel-head">
           <h2 class="panel-title">Courses (${items.length})</h2>
-          <button class="btn btn-primary btn-sm" id="add-course-btn">Add Course</button>
+          <button class="btn btn-primary btn-sm btn-icon" id="add-course-btn">${icon("plus")} Add Course</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -541,8 +635,10 @@ async function renderCourses(container) {
                     <td>${esc(c.course_name)}</td>
                     <td class="mono muted">${fmtDate(c.created_at)}</td>
                     <td>
-                      <button class="btn btn-sm" data-edit="${c.id}">Edit</button>
-                      <button class="btn btn-sm btn-danger" data-del="${c.id}">Delete</button>
+                      <div class="toolbar-group" style="flex-wrap:nowrap;">
+                        <button class="btn btn-sm btn-icon" data-edit="${c.id}">${icon("edit")} Edit</button>
+                        <button class="btn btn-sm btn-danger btn-icon" data-del="${c.id}">${icon("trash")} Delete</button>
+                      </div>
                     </td>
                   </tr>`
                       )
@@ -564,7 +660,13 @@ async function renderCourses(container) {
     });
     container.querySelectorAll("[data-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (!confirm("Delete this course?")) return;
+        const ok = await confirmModal({
+          title: "Delete Course",
+          message: "Delete this course?",
+          confirmLabel: "Delete",
+          danger: true,
+        });
+        if (!ok) return;
         try {
           await apiFetch(`/hod/courses/${btn.dataset.del}/`, { method: "DELETE" });
           toast("Course deleted.");
@@ -627,7 +729,7 @@ async function renderSubjects(container) {
       <div class="panel">
         <div class="panel-head">
           <h2 class="panel-title">Subjects (${subjects.length})</h2>
-          <button class="btn btn-primary btn-sm" id="add-subject-btn">Add Subject</button>
+          <button class="btn btn-primary btn-sm btn-icon" id="add-subject-btn">${icon("plus")} Add Subject</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -652,8 +754,10 @@ async function renderSubjects(container) {
                     <td>${esc(s.course_name)}</td>
                     <td>${esc(s.staff_name)}</td>
                     <td>
-                      <button class="btn btn-sm" data-edit="${s.id}">Edit</button>
-                      <button class="btn btn-sm btn-danger" data-del="${s.id}">Delete</button>
+                      <div class="toolbar-group" style="flex-wrap:nowrap;">
+                        <button class="btn btn-sm btn-icon" data-edit="${s.id}">${icon("edit")} Edit</button>
+                        <button class="btn btn-sm btn-danger btn-icon" data-del="${s.id}">${icon("trash")} Delete</button>
+                      </div>
                     </td>
                   </tr>`
                       )
@@ -681,7 +785,13 @@ async function renderSubjects(container) {
     });
     container.querySelectorAll("[data-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (!confirm("Delete this subject?")) return;
+        const ok = await confirmModal({
+          title: "Delete Subject",
+          message: "Delete this subject?",
+          confirmLabel: "Delete",
+          danger: true,
+        });
+        if (!ok) return;
         try {
           await apiFetch(`/hod/subjects/${btn.dataset.del}/`, { method: "DELETE" });
           toast("Subject deleted.");
@@ -748,7 +858,7 @@ async function renderSessions(container) {
       <div class="panel">
         <div class="panel-head">
           <h2 class="panel-title">Session Years (${items.length})</h2>
-          <button class="btn btn-primary btn-sm" id="add-session-btn">Add Session</button>
+          <button class="btn btn-primary btn-sm btn-icon" id="add-session-btn">${icon("plus")} Add Session</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -771,8 +881,10 @@ async function renderSessions(container) {
                     <td class="mono">${esc(sy.session_start_year)}</td>
                     <td class="mono">${esc(sy.session_end_year)}</td>
                     <td>
-                      <button class="btn btn-sm" data-edit="${sy.id}">Edit</button>
-                      <button class="btn btn-sm btn-danger" data-del="${sy.id}">Delete</button>
+                      <div class="toolbar-group" style="flex-wrap:nowrap;">
+                        <button class="btn btn-sm btn-icon" data-edit="${sy.id}">${icon("edit")} Edit</button>
+                        <button class="btn btn-sm btn-danger btn-icon" data-del="${sy.id}">${icon("trash")} Delete</button>
+                      </div>
                     </td>
                   </tr>`
                       )
@@ -794,7 +906,13 @@ async function renderSessions(container) {
     });
     container.querySelectorAll("[data-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (!confirm("Delete this session year?")) return;
+        const ok = await confirmModal({
+          title: "Delete Session Year",
+          message: "Delete this session year?",
+          confirmLabel: "Delete",
+          danger: true,
+        });
+        if (!ok) return;
         try {
           await apiFetch(`/hod/sessions/${btn.dataset.del}/`, { method: "DELETE" });
           toast("Session deleted.");
@@ -862,7 +980,7 @@ async function renderAttendance(container) {
             </select>
           </div>
         </div>
-        <button class="btn btn-primary" id="fetch-dates-btn">Load Dates</button>
+        <button class="btn btn-primary btn-icon" id="fetch-dates-btn">${icon("calendar")} Load Dates</button>
         <div id="att-dates-area" style="margin-top:16px;"></div>
         <div id="att-students-area" style="margin-top:16px;"></div>
       </div>
@@ -886,7 +1004,7 @@ async function renderAttendance(container) {
           <select class="select" id="att-date-select" style="width:auto;min-width:200px;">
             ${res.items.map((d) => `<option value="${d.id}">${esc(d.attendance_date)}</option>`).join("")}
           </select>
-          <button class="btn" id="fetch-att-students">View Roll</button>
+          <button class="btn btn-icon" id="fetch-att-students">${icon("clipboard")} View Roll</button>
         </div>
       `;
       datesArea.querySelector("#fetch-att-students").addEventListener("click", async () => {
@@ -918,6 +1036,136 @@ async function renderAttendance(container) {
       toast(err.message, true);
     }
   });
+}
+
+async function renderAuditLogs(container) {
+  let actionFilter = "ALL";
+  let statusFilter = "ALL";
+  let searchQuery = "";
+  let debounceTimer = null;
+
+  container.innerHTML = `
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Audit Logs (<span id="audit-count">0</span>)</h2>
+        <div class="toolbar-group">
+          <select class="select" id="audit-action-filter" aria-label="Filter by action" style="width:auto;">
+            ${AUDIT_ACTIONS.map((a) => `<option value="${a}">${a === "ALL" ? "All Actions" : a}</option>`).join("")}
+          </select>
+          <select class="select" id="audit-status-filter" aria-label="Filter by status" style="width:auto;">
+            ${AUDIT_STATUSES.map((s) => `<option value="${s}">${s === "ALL" ? "All Statuses" : s}</option>`).join("")}
+          </select>
+          <input type="search" class="input input-sm" id="audit-search" placeholder="Search actor, resource, details..." />
+          <button class="btn btn-sm btn-icon" id="audit-refresh-btn">${icon("refresh")} Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="audit-table-wrap">
+        <div class="empty-state">Loading audit logs...</div>
+      </div>
+    </div>
+  `;
+
+  const actionEl = container.querySelector("#audit-action-filter");
+  const statusEl = container.querySelector("#audit-status-filter");
+  const searchEl = container.querySelector("#audit-search");
+  const refreshBtn = container.querySelector("#audit-refresh-btn");
+  const countEl = container.querySelector("#audit-count");
+  const tableWrap = container.querySelector("#audit-table-wrap");
+
+  async function loadLogs() {
+    refreshBtn.disabled = true;
+    const params = new URLSearchParams();
+    if (actionFilter && actionFilter !== "ALL") params.set("action", actionFilter);
+    if (statusFilter && statusFilter !== "ALL") params.set("status", statusFilter);
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
+    params.set("limit", "100");
+
+    try {
+      const res = await apiFetch(`/hod/audit-logs/?${params.toString()}`);
+      const items = res.items || [];
+      countEl.textContent = String(items.length);
+
+      tableWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Actor</th>
+              <th>Role</th>
+              <th>Action</th>
+              <th>Resource</th>
+              <th>Status</th>
+              <th>IP</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              items.length
+                ? items
+                    .map((log) => {
+                      const actorDisplay = log.actor_email
+                        ? esc(log.actor_email)
+                        : log.actor_id
+                        ? `#${esc(log.actor_id)}`
+                        : `<span class="muted">Anonymous</span>`;
+                      const resourceDisplay = log.resource_type
+                        ? `${esc(log.resource_type)}${log.resource_id ? ` #${esc(log.resource_id)}` : ""}`
+                        : "—";
+                      const roleBadge = log.actor_role
+                        ? `<span class="badge badge-info">${esc(log.actor_role)}</span>`
+                        : `<span class="muted">—</span>`;
+                      const detailsHtml = log.details
+                        ? `<div class="audit-details">${esc(log.details)}</div>`
+                        : `<span class="muted">—</span>`;
+                      return `
+                  <tr>
+                    <td class="mono muted" title="${esc(log.created_at || "")}">${esc(fmtDateTime(log.created_at))}</td>
+                    <td>${actorDisplay}</td>
+                    <td>${roleBadge}</td>
+                    <td class="mono">${esc(log.action)}</td>
+                    <td class="mono">${resourceDisplay}</td>
+                    <td>${auditStatusBadge(log.status)}</td>
+                    <td class="mono muted">${esc(log.ip_address || "—")}</td>
+                    <td>${detailsHtml}</td>
+                  </tr>`;
+                    })
+                    .join("")
+                : `<tr><td colspan="8" class="empty-state">No audit logs match the current filters.</td></tr>`
+            }
+          </tbody>
+        </table>
+      `;
+    } catch (err) {
+      toast(err.message, true);
+      tableWrap.innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+    } finally {
+      if (document.body.contains(refreshBtn)) refreshBtn.disabled = false;
+    }
+  }
+
+  actionEl.addEventListener("change", (e) => {
+    actionFilter = e.target.value;
+    loadLogs();
+  });
+
+  statusEl.addEventListener("change", (e) => {
+    statusFilter = e.target.value;
+    loadLogs();
+  });
+
+  searchEl.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(loadLogs, 220);
+  });
+
+  refreshBtn.addEventListener("click", () => {
+    clearTimeout(debounceTimer);
+    loadLogs();
+  });
+
+  await loadLogs();
 }
 
 async function renderLeaves(container) {
@@ -969,8 +1217,10 @@ async function renderLeaves(container) {
                       <td>
                         ${
                           lv.leave_status === 0
-                            ? `<button class="btn btn-sm btn-primary" data-act="approve" data-id="${lv.id}">Approve</button>
-                               <button class="btn btn-sm btn-danger" data-act="reject" data-id="${lv.id}">Reject</button>`
+                            ? `<div class="toolbar-group" style="flex-wrap:nowrap;">
+                                 <button class="btn btn-sm btn-success btn-icon" data-act="approve" data-id="${lv.id}">${icon("check")} Approve</button>
+                                 <button class="btn btn-sm btn-danger btn-icon" data-act="reject" data-id="${lv.id}">${icon("x")} Reject</button>
+                               </div>`
                             : leaveBadge(lv.leave_status)
                         }
                       </td>
@@ -1064,7 +1314,7 @@ async function renderFeedback(container) {
                         ${
                           fb.feedback_reply
                             ? `<span>${esc(fb.feedback_reply)}</span>`
-                            : `<button class="btn btn-sm btn-primary" data-reply="${fb.id}">Reply</button>`
+                            : `<button class="btn btn-sm btn-primary btn-icon" data-reply="${fb.id}">${icon("mail")} Reply</button>`
                         }
                       </td>
                     </tr>`

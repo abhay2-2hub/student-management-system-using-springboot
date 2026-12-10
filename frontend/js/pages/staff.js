@@ -1,21 +1,31 @@
 import { apiFetch } from "../api.js";
-import { esc, fmtDate, leaveBadge, renderBarList, renderKpis, renderStackedBarList, toast } from "../ui.js";
+import {
+  esc,
+  fmtDate,
+  icon,
+  leaveBadge,
+  renderBarList,
+  renderKpis,
+  renderSkeleton,
+  renderStackedBarList,
+  toast,
+} from "../ui.js";
 
 export const STAFF_NAV = [
   {
     group: "Workspace",
     items: [
-      { id: "overview", label: "Dashboard" },
-      { id: "take-attendance", label: "Take Attendance" },
-      { id: "update-attendance", label: "Update Attendance" },
-      { id: "results", label: "Student Results" },
+      { id: "overview", label: "Dashboard", icon: "dashboard" },
+      { id: "take-attendance", label: "Take Attendance", icon: "checkSquare" },
+      { id: "update-attendance", label: "Update Attendance", icon: "edit" },
+      { id: "results", label: "Student Results", icon: "award" },
     ],
   },
   {
     group: "Personal",
     items: [
-      { id: "leaves", label: "Leave Requests" },
-      { id: "feedback", label: "Feedback to HOD" },
+      { id: "leaves", label: "Leave Requests", icon: "calendar" },
+      { id: "feedback", label: "Feedback to HOD", icon: "mail" },
     ],
   },
 ];
@@ -38,17 +48,100 @@ export async function renderStaffPage(page, container) {
   }
 }
 
+function renderAttendanceChecklist(items, checkboxName, { allBtnId = "", noneBtnId = "", isChecked }) {
+  return `
+    <div class="toolbar" style="margin-top:12px;margin-bottom:10px;">
+      <div class="toolbar-group" data-att-summary>
+        <span class="badge badge-ok" data-present-pill>Present: 0</span>
+        <span class="badge badge-danger" data-absent-pill>Absent: 0</span>
+        <span class="badge badge-neutral" data-total-pill>Total: ${items.length}</span>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-sm btn-icon" ${allBtnId ? `id="${allBtnId}"` : ""} data-mark-all>${icon("check")}<span>Mark All Present</span></button>
+        <button type="button" class="btn btn-sm btn-icon" ${noneBtnId ? `id="${noneBtnId}"` : ""} data-mark-none>${icon("x")}<span>Mark All Absent</span></button>
+      </div>
+    </div>
+    <div class="check-grid">
+      ${items
+        .map((st) => {
+          const checked = Boolean(isChecked(st));
+          return `
+        <label class="check-card${checked ? " checked is-checked" : ""}" data-checked="${checked ? "true" : "false"}">
+          <span><input type="checkbox" name="${checkboxName}" value="${st.admin_id}" ${checked ? "checked" : ""} />${esc(st.name)}</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <span class="badge ${checked ? "badge-ok" : "badge-danger"}" data-state-badge>${checked ? "Present" : "Absent"}</span>
+            <span class="mono muted">#${st.admin_id}</span>
+          </span>
+        </label>`;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
+function bindAttendanceChecklist(rootEl, checkboxName) {
+  const sync = () => {
+    const boxes = Array.from(rootEl.querySelectorAll(`input[name="${checkboxName}"]`));
+    let present = 0;
+    for (const cb of boxes) {
+      if (cb.checked) present += 1;
+      const card = cb.closest(".check-card");
+      if (card) {
+        card.classList.toggle("checked", cb.checked);
+        card.classList.toggle("is-checked", cb.checked);
+        card.dataset.checked = cb.checked ? "true" : "false";
+        const badge = card.querySelector("[data-state-badge]");
+        if (badge) {
+          badge.textContent = cb.checked ? "Present" : "Absent";
+          badge.className = `badge ${cb.checked ? "badge-ok" : "badge-danger"}`;
+        }
+      }
+    }
+    const absent = boxes.length - present;
+    const presentPill = rootEl.querySelector("[data-present-pill]");
+    const absentPill = rootEl.querySelector("[data-absent-pill]");
+    if (presentPill) presentPill.textContent = `Present: ${present}`;
+    if (absentPill) absentPill.textContent = `Absent: ${absent}`;
+  };
+
+  rootEl.querySelectorAll(`input[name="${checkboxName}"]`).forEach((cb) => {
+    cb.addEventListener("change", sync);
+  });
+
+  const markAllBtn = rootEl.querySelector("[data-mark-all]");
+  if (markAllBtn) {
+    markAllBtn.addEventListener("click", () => {
+      rootEl.querySelectorAll(`input[name="${checkboxName}"]`).forEach((c) => {
+        c.checked = true;
+      });
+      sync();
+    });
+  }
+
+  const markNoneBtn = rootEl.querySelector("[data-mark-none]");
+  if (markNoneBtn) {
+    markNoneBtn.addEventListener("click", () => {
+      rootEl.querySelectorAll(`input[name="${checkboxName}"]`).forEach((c) => {
+        c.checked = false;
+      });
+      sync();
+    });
+  }
+
+  sync();
+}
+
 async function renderOverview(container) {
-  container.innerHTML = `<div class="panel"><div class="panel-body muted">Loading dashboard...</div></div>`;
+  container.innerHTML = `<div class="panel"><div class="panel-body">${renderSkeleton(4)}</div></div>`;
   const data = await apiFetch("/staff/dashboard/");
   const c = data.counts;
 
   container.innerHTML = `
     ${renderKpis([
-      { label: "Students Assigned", value: c.students },
-      { label: "Sessions Taken", value: c.attendance_taken },
-      { label: "Approved Leaves", value: c.approved_leaves },
-      { label: "Subjects", value: c.subjects },
+      { label: "Students Assigned", value: c.students, icon: "users" },
+      { label: "Sessions Taken", value: c.attendance_taken, icon: "checkSquare" },
+      { label: "Approved Leaves", value: c.approved_leaves, icon: "calendar" },
+      { label: "Subjects", value: c.subjects, icon: "layers" },
     ])}
 
     <div class="grid-2">
@@ -62,11 +155,13 @@ async function renderOverview(container) {
       <div class="panel">
         <div class="panel-head">
           <h2 class="panel-title">Student Attendance</h2>
-          <span class="muted mono">present / total</span>
+          <span class="muted mono">Present / Total</span>
         </div>
         <div class="panel-body">
           ${renderStackedBarList(
-            data.student_stats.map((st) => ({ label: st.name, a: st.present, b: st.absent }))
+            data.student_stats.map((st) => ({ label: st.name, a: st.present, b: st.absent })),
+            "Present",
+            "Absent"
           )}
         </div>
       </div>
@@ -101,7 +196,7 @@ async function renderTakeAttendance(container) {
             </select>
           </div>
         </div>
-        <button class="btn btn-primary" id="ta-load">Load Students</button>
+        <button class="btn btn-primary btn-icon" id="ta-load">${icon("users")}<span>Load Students</span></button>
         <div id="ta-roll" style="margin-top:16px;"></div>
       </div>
     </div>
@@ -123,30 +218,15 @@ async function renderTakeAttendance(container) {
           <label>Attendance Date</label>
           <input class="input" type="date" id="ta-date" value="${today}" />
         </div>
-        <div class="toolbar-group">
-          <button type="button" class="btn btn-sm" id="ta-all">Mark All Present</button>
-          <button type="button" class="btn btn-sm" id="ta-none">Mark All Absent</button>
-        </div>
-        <div class="check-grid">
-          ${res.items
-            .map(
-              (st) => `
-            <label class="check-card">
-              <span><input type="checkbox" name="stu" value="${st.admin_id}" checked />${esc(st.name)}</span>
-              <span class="mono muted">#${st.admin_id}</span>
-            </label>`
-            )
-            .join("")}
-        </div>
-        <button class="btn btn-primary" id="ta-save">Save Attendance</button>
+        ${renderAttendanceChecklist(res.items, "stu", {
+          allBtnId: "ta-all",
+          noneBtnId: "ta-none",
+          isChecked: () => true,
+        })}
+        <button class="btn btn-primary btn-icon" id="ta-save">${icon("check")}<span>Save Attendance</span></button>
       `;
 
-      roll.querySelector("#ta-all").addEventListener("click", () => {
-        roll.querySelectorAll('input[name="stu"]').forEach((c) => (c.checked = true));
-      });
-      roll.querySelector("#ta-none").addEventListener("click", () => {
-        roll.querySelectorAll('input[name="stu"]').forEach((c) => (c.checked = false));
-      });
+      bindAttendanceChecklist(roll, "stu");
 
       roll.querySelector("#ta-save").addEventListener("click", async (e) => {
         const dateVal = roll.querySelector("#ta-date").value;
@@ -208,7 +288,7 @@ async function renderUpdateAttendance(container) {
             </select>
           </div>
         </div>
-        <button class="btn btn-primary" id="ua-dates-btn">Fetch Recorded Dates</button>
+        <button class="btn btn-primary btn-icon" id="ua-dates-btn">${icon("calendar")}<span>Fetch Recorded Dates</span></button>
         <div id="ua-dates-wrap" style="margin-top:16px;"></div>
         <div id="ua-roll-wrap" style="margin-top:16px;"></div>
       </div>
@@ -239,30 +319,35 @@ async function renderUpdateAttendance(container) {
 
       datesWrap.querySelector("#ua-load-roll").addEventListener("click", async () => {
         const attId = datesWrap.querySelector("#ua-date-select").value;
-        const detail = await apiFetch(`/staff/attendance/${attId}/`);
-        rollWrap.innerHTML = `
-          <div class="check-grid">
-            ${detail.items
-              .map(
-                (st) => `
-              <label class="check-card">
-                <span><input type="checkbox" name="ust" value="${st.admin_id}" ${st.status ? "checked" : ""} />${esc(st.name)}</span>
-                <span class="mono muted">#${st.admin_id}</span>
-              </label>`
-              )
-              .join("")}
-          </div>
-          <button class="btn btn-primary" id="ua-save">Update Attendance</button>
-        `;
+        try {
+          const detail = await apiFetch(`/staff/attendance/${attId}/`);
+          rollWrap.innerHTML = `
+            ${renderAttendanceChecklist(detail.items, "ust", {
+              isChecked: (st) => st.status,
+            })}
+            <button class="btn btn-primary btn-icon" id="ua-save">${icon("check")}<span>Update Attendance</span></button>
+          `;
 
-        rollWrap.querySelector("#ua-save").addEventListener("click", async () => {
-          const records = Array.from(rollWrap.querySelectorAll('input[name="ust"]')).map((cb) => ({
-            admin_id: Number(cb.value),
-            status: cb.checked,
-          }));
-          await apiFetch(`/staff/attendance/${attId}/`, { method: "PUT", body: { records } });
-          toast("Attendance updated.");
-        });
+          bindAttendanceChecklist(rollWrap, "ust");
+
+          rollWrap.querySelector("#ua-save").addEventListener("click", async (e) => {
+            const records = Array.from(rollWrap.querySelectorAll('input[name="ust"]')).map((cb) => ({
+              admin_id: Number(cb.value),
+              status: cb.checked,
+            }));
+            e.target.disabled = true;
+            try {
+              await apiFetch(`/staff/attendance/${attId}/`, { method: "PUT", body: { records } });
+              toast("Attendance updated.");
+            } catch (err) {
+              toast(err.message, true);
+            } finally {
+              if (document.body.contains(e.target)) e.target.disabled = false;
+            }
+          });
+        } catch (err) {
+          toast(err.message, true);
+        }
       });
     } catch (err) {
       toast(err.message, true);
@@ -296,7 +381,7 @@ async function renderResults(container) {
                 </select>
               </div>
             </div>
-            <button class="btn" id="res-load">Load Students</button>
+            <button class="btn btn-icon" id="res-load">${icon("users")}<span>Load Students</span></button>
             <div id="res-form-area" style="margin-top:16px;"></div>`
               : `<div class="empty-state">No subjects assigned to your account.</div>`
           }
@@ -373,7 +458,7 @@ async function renderResults(container) {
                 <input class="input" type="number" step="0.5" name="exam_marks" id="res-exam" required value="${first.existing_result?.exam_marks ?? ""}" />
               </div>
             </div>
-            <button class="btn btn-primary" type="submit">Save Result</button>
+            <button class="btn btn-primary btn-icon" type="submit">${icon("check")}<span>Save Result</span></button>
           </form>
         `;
 
@@ -386,19 +471,27 @@ async function renderResults(container) {
         area.querySelector("#res-save-form").addEventListener("submit", async (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          await apiFetch("/staff/results/", {
-            method: "POST",
-            body: {
-              subject_id: Number(subjectId),
-              student_admin_id: Number(fd.get("student_admin_id")),
-              assignment_marks: Number(fd.get("assignment_marks")),
-              exam_marks: Number(fd.get("exam_marks")),
-            },
-          });
-          toast("Result saved.");
-          const updated = await apiFetch("/staff/results/");
-          results = updated.items;
-          draw();
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            await apiFetch("/staff/results/", {
+              method: "POST",
+              body: {
+                subject_id: Number(subjectId),
+                student_admin_id: Number(fd.get("student_admin_id")),
+                assignment_marks: Number(fd.get("assignment_marks")),
+                exam_marks: Number(fd.get("exam_marks")),
+              },
+            });
+            toast("Result saved.");
+            const updated = await apiFetch("/staff/results/");
+            results = updated.items;
+            draw();
+          } catch (err) {
+            toast(err.message, true);
+          } finally {
+            if (submitBtn && document.body.contains(submitBtn)) submitBtn.disabled = false;
+          }
         });
       } catch (err) {
         toast(err.message, true);
@@ -431,7 +524,7 @@ async function renderStaffLeaves(container) {
               <label>Reason</label>
               <textarea class="textarea" name="leave_message" rows="3" required></textarea>
             </div>
-            <button class="btn btn-primary" type="submit">Submit Request</button>
+            <button class="btn btn-primary btn-icon" type="submit">${icon("check")}<span>Submit Request</span></button>
           </form>
         </div>
       </div>
@@ -500,7 +593,7 @@ async function renderStaffFeedback(container) {
               <label>Message</label>
               <textarea class="textarea" name="feedback" rows="3" required></textarea>
             </div>
-            <button class="btn btn-primary" type="submit">Send Feedback</button>
+            <button class="btn btn-primary btn-icon" type="submit">${icon("mail")}<span>Send Feedback</span></button>
           </form>
         </div>
       </div>

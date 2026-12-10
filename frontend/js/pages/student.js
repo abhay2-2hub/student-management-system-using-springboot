@@ -1,20 +1,29 @@
 import { apiFetch } from "../api.js";
-import { esc, fmtDate, leaveBadge, renderKpis, renderStackedBarList, toast } from "../ui.js";
+import {
+  esc,
+  fmtDate,
+  icon,
+  leaveBadge,
+  renderKpis,
+  renderSkeleton,
+  renderStackedBarList,
+  toast,
+} from "../ui.js";
 
 export const STUDENT_NAV = [
   {
     group: "Academics",
     items: [
-      { id: "overview", label: "Dashboard" },
-      { id: "attendance", label: "Attendance" },
-      { id: "results", label: "Results" },
+      { id: "overview", label: "Dashboard", icon: "dashboard" },
+      { id: "attendance", label: "Attendance", icon: "clipboard" },
+      { id: "results", label: "Results", icon: "award" },
     ],
   },
   {
     group: "Requests",
     items: [
-      { id: "leaves", label: "Leave Requests" },
-      { id: "feedback", label: "Feedback to HOD" },
+      { id: "leaves", label: "Leave Requests", icon: "calendar" },
+      { id: "feedback", label: "Feedback to HOD", icon: "mail" },
     ],
   },
 ];
@@ -36,24 +45,24 @@ export async function renderStudentPage(page, container) {
 }
 
 async function renderOverview(container) {
-  container.innerHTML = `<div class="panel"><div class="panel-body muted">Loading summary...</div></div>`;
+  container.innerHTML = `<div class="panel"><div class="panel-body">${renderSkeleton(4)}</div></div>`;
   const data = await apiFetch("/student/dashboard/");
   const c = data.counts;
   const pct = c.total_attendance ? `${Math.round((c.present / c.total_attendance) * 100)}%` : "—";
 
   container.innerHTML = `
     ${renderKpis([
-      { label: "Course", value: data.course_name, note: data.session_label },
-      { label: "Attendance Rate", value: pct, note: `${c.present} of ${c.total_attendance} classes` },
-      { label: "Present", value: c.present },
-      { label: "Absent", value: c.absent },
-      { label: "Subjects", value: c.subjects },
+      { label: "Course", value: data.course_name, note: data.session_label, icon: "book" },
+      { label: "Attendance Rate", value: pct, note: `${c.present} of ${c.total_attendance} classes`, icon: "activity" },
+      { label: "Present", value: c.present, icon: "checkSquare" },
+      { label: "Absent", value: c.absent, icon: "calendar" },
+      { label: "Subjects", value: c.subjects, icon: "layers" },
     ])}
 
     <div class="panel">
       <div class="panel-head">
         <h2 class="panel-title">Attendance by Subject</h2>
-        <span class="muted mono">present / total</span>
+        <span class="muted mono">Present / Total</span>
       </div>
       <div class="panel-body">
         ${renderStackedBarList(
@@ -61,7 +70,9 @@ async function renderOverview(container) {
             label: s.subject_name,
             a: s.present,
             b: s.absent,
-          }))
+          })),
+          "Present",
+          "Absent"
         )}
       </div>
     </div>
@@ -93,7 +104,7 @@ async function renderAttendance(container) {
             <input class="input" type="date" name="end_date" />
           </div>
           <div>
-            <button class="btn btn-primary" type="submit">Filter</button>
+            <button class="btn btn-primary btn-icon" type="submit">${icon("search")}<span>Filter</span></button>
           </div>
         </form>
       </div>
@@ -151,9 +162,35 @@ async function renderResults(container) {
   const res = await apiFetch("/student/results/");
   const items = res.items;
 
+  const passedCount = items.filter((r) => r.passed).length;
+  const failedCount = items.length - passedCount;
+  const passRate = items.length ? `${Math.round((passedCount / items.length) * 100)}%` : "—";
+  const avgTotal = items.length
+    ? (items.reduce((sum, r) => sum + Number(r.total_marks || 0), 0) / items.length).toFixed(1)
+    : "—";
+
   container.innerHTML = `
+    ${
+      items.length
+        ? renderKpis([
+            { label: "Subjects Graded", value: items.length, icon: "clipboard" },
+            { label: "Pass Rate", value: passRate, note: `${passedCount} passed, ${failedCount} failed`, icon: "checkSquare" },
+            { label: "Average Total", value: avgTotal, icon: "award" },
+          ])
+        : ""
+    }
     <div class="panel">
-      <div class="panel-head"><h2 class="panel-title">Academic Results</h2></div>
+      <div class="panel-head">
+        <h2 class="panel-title">Academic Results</h2>
+        ${
+          items.length
+            ? `<div class="toolbar-group">
+                <span class="badge badge-ok">${passedCount} Passed</span>
+                ${failedCount ? `<span class="badge badge-danger">${failedCount} Failed</span>` : ""}
+              </div>`
+            : ""
+        }
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -170,17 +207,30 @@ async function renderResults(container) {
             ${
               items.length
                 ? items
-                    .map(
-                      (r) => `
+                    .map((r) => {
+                      const total = Number(
+                        r.total_marks ?? Number(r.assignment_marks || 0) + Number(r.exam_marks || 0)
+                      );
+                      const pctBadge =
+                        total >= 0 && total <= 100
+                          ? `<span class="badge ${r.passed ? "badge-ok" : "badge-danger"}" style="margin-left:6px;">${Math.round(total)}%</span>`
+                          : "";
+                      return `
                 <tr>
                   <td class="mono">${r.id}</td>
                   <td>${esc(r.subject_name)}</td>
                   <td class="mono">${r.assignment_marks}</td>
                   <td class="mono">${r.exam_marks}</td>
-                  <td class="mono">${r.total_marks}</td>
-                  <td>${r.passed ? `<span class="badge badge-ok">Pass</span>` : `<span class="badge badge-danger">Fail</span>`}</td>
-                </tr>`
-                    )
+                  <td class="mono">
+                    <strong style="color:var(--accent);font-weight:700;">${total}</strong>${pctBadge}
+                  </td>
+                  <td>${
+                    r.passed
+                      ? `<span class="badge badge-ok">Pass</span>`
+                      : `<span class="badge badge-danger">Fail</span>`
+                  }</td>
+                </tr>`;
+                    })
                     .join("")
                 : `<tr><td colspan="6" class="empty-state">No results published yet.</td></tr>`
             }
@@ -213,7 +263,7 @@ async function renderLeaves(container) {
               <label>Reason</label>
               <textarea class="textarea" name="leave_message" rows="3" required></textarea>
             </div>
-            <button class="btn btn-primary" type="submit">Submit Request</button>
+            <button class="btn btn-primary btn-icon" type="submit">${icon("check")}<span>Submit Request</span></button>
           </form>
         </div>
       </div>
@@ -282,7 +332,7 @@ async function renderFeedback(container) {
               <label>Message</label>
               <textarea class="textarea" name="feedback" rows="3" required></textarea>
             </div>
-            <button class="btn btn-primary" type="submit">Send Feedback</button>
+            <button class="btn btn-primary btn-icon" type="submit">${icon("mail")}<span>Send Feedback</span></button>
           </form>
         </div>
       </div>

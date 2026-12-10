@@ -1,0 +1,829 @@
+=== PDF PAGE 1 ===
+
+
+=== PDF PAGE 2 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+1
+ STUDENT MANAGEMENT SYSTEM:
+A FULL-STACK ROLE-BASED ACADEMIC
+ADMINISTRATION AND ATTENDANCE PORTAL
+ PROJECT REPORT
+ Submitted in partial fulfilment of the requirements for the degree of
+ Bachelor of Technology
+Computer Science and Engineering
+ Submitted by
+ ABHAY CHOUDHARY
+Enrollment No. TCA2409003
+ Under the guidance of
+ Mr. Vikas Kumar
+ COLLEGE OF COMPUTING SCIENCES & INFORMATION TECHNOLOGY
+ TEERTHANKER MAHAVEER UNIVERSITY
+ MORADABAD - 244001
+ ACADEMIC SESSION 2026-27
+
+
+=== PDF PAGE 3 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+2
+DECLARATION
+Draft declaration - verify the report, disclose assistance as required by TMU policy, and sign only if this statement is
+accurate.
+I, Abhay Choudhary, Enrollment No. TCA2409003, declare that this project report entitled Student Management
+System: A Full-Stack Role-Based Academic Administration and Attendance Portal is an accurate account of my
+project work for the Bachelor of Technology programme in Computer Science and Engineering at Teerthanker
+Mahaveer University. I have reviewed and corrected the report, and all external sources and assistance have been
+acknowledged in accordance with university requirements.
+The technical analysis in this report is based on the Java Spring Boot backend in the project repository. The saved
+test reports cited here were not rerun for report preparation. This report has not been submitted, in whole or in part,
+for another degree or award.
+Place: Moradabad
+Date: ____________________
+Signature of Student: ______________________________
+Name: Abhay Choudhary
+Enrollment No.: TCA2409003
+
+
+=== PDF PAGE 4 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+3
+CERTIFICATE
+This is to certify that the project report entitled Student Management System: A Full-Stack Role-Based Academic
+Administration and Attendance Portal, submitted by Abhay Choudhary (Enrollment No. TCA2409003) in partial
+fulfilment of the requirements for the Bachelor of Technology degree in Computer Science and Engineering at
+Teerthanker Mahaveer University, is a record of project work completed under the guidance of the undersigned.
+The report is submitted for academic evaluation. The statements above are provided as a certificate template and
+require review and signature by the authorised guide and department before formal submission.
+Project Guide
+Head of Department
+Signature: ____________________
+Name: Mr. Vikas Kumar
+Date: ____________________
+Signature: ____________________
+Name: ________________________
+Date: ____________________
+ College of Computing Sciences & Information Technology
+ Teerthanker Mahaveer University, Moradabad
+
+
+=== PDF PAGE 5 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+4
+ACKNOWLEDGEMENT
+I express my gratitude to my project guide, Mr. Vikas Kumar, whose guidance is identified on the supplied
+project cover, and to the faculty of the College of Computing Sciences & Information Technology, Teerthanker
+Mahaveer University, for the academic setting in which this work was undertaken.
+I acknowledge the open-source projects and documentation represented in the backend dependency set, including
+Spring Boot, Spring Security, Spring Data JPA, H2 and JJWT. This report was prepared with AI-assisted source
+review and drafting. I will verify its technical claims, revise it to reflect my own work and disclose assistance as
+required by university policy.
+Abhay Choudhary
+Enrollment No. TCA2409003
+
+
+=== PDF PAGE 6 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+5
+ABSTRACT
+This project develops a role-based academic administration and attendance portal supported by a Java Spring Boot
+REST backend. It addresses the fragmentation of routine academic work across separate records and
+communication channels by bringing user, course, subject, attendance, result, leave and feedback workflows
+behind a common API. The repository also contains a browser client and an earlier Django application; the
+technical analysis in this report is deliberately centred on the Spring backend, as requested. The backend uses Java
+21 and Spring Boot 3.4.3, Spring MVC, Spring Data JPA, Spring Security, Bean Validation, JSON Web Tokens
+(JWT), AspectJ, and an H2 file database. Its layered design separates HTTP controllers, application services,
+repositories, domain entities, request/response DTOs and security components. The system maps three principal
+roles, Head of Department (HOD), staff and student, to permissions checked at endpoint and service boundaries.
+HOD functions cover user and academic-structure administration, dashboard summaries, attendance review, leave
+decisions, feedback replies and audit queries. Staff functions cover their assigned student and subject context,
+attendance, results, leave and feedback. Students can inspect their own academic records and submit leave and
+feedback. The report describes requirements, architecture, data relationships, request flows and representative API
+capabilities, then evaluates the implementation evidence and deployment constraints. Five existing integration-test
+report files record 55 tests with no failures, errors or skips across authentication, HOD operations, staff/student
+workflows, access-control matrices, and audit/logging. These saved results are evidence in the repository and were
+not rerun for this report. The review also identifies production-readiness actions: replace the configured fallback
+JWT secret, restrict wildcard CORS and public media exposure, select a managed production database and
+migration process, and strengthen deployment and object-level authorization checks. The result is a
+source-grounded academic project report and a practical roadmap for hardening and extending the system.
+Keywords: Student management system; role-based access control; Spring Boot; REST API; attendance
+management.
+
+
+=== PDF PAGE 7 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+6
+TABLE OF CONTENTS
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 2
+DECLARATION
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 3
+CERTIFICATE
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 4
+ACKNOWLEDGEMENT
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 5
+ABSTRACT
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 6
+TABLE OF CONTENTS
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 8
+LIST OF FIGURES
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 8
+LIST OF TABLES
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 9
+CHAPTER 1 INTRODUCTION
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 9
+1.1 Background
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 9
+1.2 Problem Statement
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 9
+1.3 Aim and Objectives
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 9
+1.4 Scope and Assumptions
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10
+CHAPTER 2 LITERATURE REVIEW AND TECHNICAL CONTEXT
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10
+2.1 Academic workflow systems
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10
+2.2 Role-based access control
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10
+2.3 Endpoint access and object-level checks
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10
+2.4 Spring method security and layered services
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10
+2.5 Auditability and API error handling
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10
+2.6 Review framework
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 11
+CHAPTER 3 METHODOLOGY AND SYSTEM DESIGN
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 11
+3.1 Review and development approach
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 11
+3.2 Requirements
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 11
+3.3 Technology stack
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 11
+3.4 Architecture
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 12
+3.5 Authentication and authorization flow
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 12
+3.6 Data model
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 13
+3.7 API and data boundaries
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 13
+3.8 Deployment configuration observed
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 13
+3.9 Method limitations
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14
+CHAPTER 4 RESULTS AND DISCUSSION
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14
+4.1 Functional coverage by role
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14
+4.2 Administrative workflows
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14
+4.3 Staff and student workflows
+
+
+=== PDF PAGE 8 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+7
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14
+4.4 Authentication and security controls
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 15
+4.5 Audit and operational visibility
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 15
+4.6 Existing integration-test evidence
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 15
+4.7 Strengths and trade-offs
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 15
+4.8 Important limitations
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 16
+4.9 Discussion
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 17
+CHAPTER 5 CONCLUSION AND RECOMMENDATIONS
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 17
+5.1 Conclusion
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 17
+5.2 Recommendations
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 17
+5.3 Future work
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 18
+APPENDIX A ROLE AND PERMISSION MODEL
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 18
+APPENDIX B REPRESENTATIVE API ROUTES
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 18
+APPENDIX C TEST EVIDENCE AND REVIEW LIMITS
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 19
+APPENDIX D GLOSSARY
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 20
+REFERENCES
+
+
+=== PDF PAGE 9 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+8
+LIST OF FIGURES
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 12
+Figure 1. High-level architecture derived from the Spring modules and application configuration.
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 12
+Figure 2. Authentication and authorization path represented by the login, JWT filter, security configuration and role-scoped
+services.
+  .  .  .  .  .  .  .  .  . 13
+Figure 3. Simplified entity relationship overview; implementation contains additional fields and constraints.
+LIST OF TABLES
+ .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14
+Table 1. Role-based feature coverage visible in the REST controllers and service interfaces.
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 15
+Table 2. Saved Maven Surefire suite counts in the repository at review time.
+  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 15
+Table 3. Implementation strengths and the operational actions that follow from the source review.
+
+
+=== PDF PAGE 10 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+9
+CHAPTER 1
+INTRODUCTION
+1.1 Background
+Academic departments coordinate people, academic structures and student records through recurring
+administrative tasks. Student and staff identities must connect reliably to course and session assignments;
+attendance and results must remain associated with subjects; requests for leave and feedback need a clear route to
+review. A web application can provide one role-aware interface to these linked records while preserving a
+consistent data model.
+The repository under review contains a Java backend in backend/, a browser interface in frontend/, and an existing
+Django application in the repository root and student_management_app/. This report treats the Spring Boot
+backend as the primary system under analysis. Its runtime configuration uses an H2 file database and exposes
+REST endpoints on port 8000. The browser client is a separate layer that calls the API; the older Django project is
+acknowledged as repository context rather than mixed into the Spring implementation analysis (Choudhary, 2026).
+1.2 Problem Statement
+When academic records and requests are handled through disconnected processes, staff may repeat data entry,
+students may lack a direct view of their own progress, and administrators may have difficulty applying consistent
+access rules. The project addresses this problem by providing a central API for core academic records and
+workflow actions, with permissions assigned to HOD, staff and student roles.
+1.3 Aim and Objectives
+The aim is to design and implement a role-based academic administration backend that supports routine
+student-management operations through a browser-facing REST API.
+ - Model users, roles, permissions and academic relationships in a relational persistence layer.
+ - Provide authenticated endpoints for HOD, staff and student workflows.
+ - Support attendance capture and review, result entry and student-facing result access.
+ - Support student/staff leave requests and HOD decisions, plus feedback submission and replies.
+ - Record selected administrative actions and request metadata for audit and troubleshooting.
+ - Review existing integration-test evidence and identify practical deployment improvements.
+ 
+1.4 Scope and Assumptions
+The technical scope covers the Java Spring Boot application, its configuration, source packages, REST controllers,
+service implementations, entities, DTOs, repositories, security components, logging/audit code, frontend API
+integration and saved backend test reports. The source tree also contains the historic Django application and static
+assets. Those are acknowledged, but the functional analysis and conclusions below refer to the Java
+implementation unless stated otherwise.
+The report is a code and artifact review. It does not claim a live deployment, user study, production load test,
+independent security audit or current production database. Feature statements indicate that the source defines
+corresponding API behavior; they do not assert that every screen has been demonstrated in a running environment.
+
+
+=== PDF PAGE 11 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+10
+CHAPTER 2
+LITERATURE REVIEW AND TECHNICAL CONTEXT
+2.1 Academic workflow systems
+A student-management application combines operational records rather than acting as a single-purpose attendance
+form. The repository's domain model links users to student or staff profiles, students to courses and session years,
+subjects to academic assignments, and attendance records to individual student reports. Results, leave requests and
+feedback form related workflows. This integrated view informs the project's requirements: role-scoped access,
+traceable state changes and consistent relationships across records (Choudhary, 2026).
+2.2 Role-based access control
+Role-based access control (RBAC) associates permissions with roles and assigns users to those roles, making
+authorization easier to administer than rules written separately for every user. NIST's RBAC model describes
+role-permission assignment and roles as an intermediary between users and permissions (Sandhu et al., 2000). The
+project follows this pattern with HOD, staff and student roles, a permission enumeration, role-permission records
+and method-level authorization. It also checks fine-grained authorities such as permission to update attendance or
+read one's own results.
+2.3 Endpoint access and object-level checks
+Route-level access answers who may call an operation; it does not alone answer which record that caller may
+access. OWASP identifies broken object-level authorization as a leading API risk when an API accepts an object
+identifier without verifying that the authenticated user is entitled to that object (OWASP Foundation, 2023). This
+review therefore considers both controller annotations and service methods that receive the authenticated user
+identifier. Staff service methods generally use the current staff user to scope subjects and attendance. Ownership
+boundaries remain a security-sensitive area for regression testing, particularly for altered record IDs and cross-user
+access.
+2.4 Spring method security and layered services
+Spring Security supports method-level authorization using annotations such as @PreAuthorize, allowing
+access checks to be expressed at controller or service method boundaries (Spring, n.d.). The application enables
+method security and applies role and permission expressions to routes. Its services are transactional, repositories
+abstract persistence, and DTOs keep API input/output separate from persistence entities. This division helps make
+workflows reviewable and creates natural places for validation, authorization and transaction management.
+2.5 Auditability and API error handling
+For administrative applications, a useful audit record needs to connect an action to an actor, action type, resource,
+time, result and request context. The project includes audit-log fields for actor identity, role, action, resource,
+outcome, IP address and request ID. An AspectJ aspect records selected audited methods; a request filter adds a
+request ID and logs request duration and status. A common exception handler maps validation, authentication,
+authorization and unexpected failures to structured API errors (Choudhary, 2026). These controls improve
+traceability but do not replace secure log retention, access review or operational monitoring.
+2.6 Review framework
+The review uses three lenses: functional coverage (which academic workflows have endpoints), control placement
+(where authentication, authorization and validation occur), and operational readiness (what configuration,
+persistence and audit controls are required before deployment). These lenses organize the source analysis; they are
+not a claim that formal threat modelling or performance benchmarking was conducted. The report sequence
+follows the university SOP (Teerthanker Mahaveer University [TMU], 2024).
+
+
+=== PDF PAGE 12 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+11
+CHAPTER 3
+METHODOLOGY AND SYSTEM DESIGN
+3.1 Review and development approach
+The implementation was examined by tracing repository structure and configuration, then following representative
+paths from controller to service, repository and entity. Request and response DTOs were reviewed to understand
+API boundaries. Security configuration, JWT handling, seed initialization, media storage, logging, exception
+handling and test fixtures were included. Saved Maven Surefire XML files were read as historical evidence; no
+backend test command was run as part of report production.
+3.2 Requirements
+ Requirement
+Expected system behavior
+Evidence in source
+Identity and
+sign-in
+Authenticate a user and return a bearer token; support
+current-user profile and logout operations.
+AuthController, AuthServiceImpl, JwtService
+Role separation
+Distinguish HOD, staff and student operations and check
+specific permissions.
+SecurityConfig, role/permission enums,
+@PreAuthorize
+Academic
+administration
+Maintain students, staff, courses, subjects and session
+years.
+HodController, HodServiceImpl, repositories
+Academic records
+Capture attendance, enter marks and expose role-scoped
+results.
+StaffController, StudentController,
+attendance/result services
+Request
+workflows
+Apply for leave and feedback; allow HOD review and
+reply.
+Student/Staff/HOD controllers and services
+Traceability
+Log requests and persist selected success, denial and
+failure audit events.
+RequestLoggingFilter, AuditLoggingAspect,
+AuditServiceImpl
+3.3 Technology stack
+ Area
+Technology or setting
+Purpose
+Language/runtime
+Java 21
+Backend implementation target
+Application framework
+Spring Boot 3.4.3
+Application bootstrapping and dependency management
+HTTP/API
+Spring MVC
+REST controllers and JSON handling
+Persistence
+Spring Data JPA, Hibernate, H2
+Relational entities, repositories and local file database
+Security
+Spring Security, JJWT 0.12.6, BCrypt
+Stateless bearer-token authentication and authorization
+Validation and
+cross-cutting
+Jakarta Validation, AspectJ,
+SLF4J/Logback
+Request constraints, audit aspects and structured logs
+Browser interface
+HTML, CSS, JavaScript
+API-consuming client in the frontend directory
+3.4 Architecture
+The browser client communicates with REST controllers under the /api namespace. Controllers validate and
+translate HTTP requests, then invoke service interfaces. Service implementations contain transactional workflow
+rules and call repositories. JPA repositories operate on domain entities persisted to the configured H2 file database.
+Security filters validate bearer tokens before controller execution; method-level annotations require role and
+permission where appropriate. Audit aspects and request logging provide cross-cutting evidence.
+
+
+=== PDF PAGE 13 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+12
+Browser client:
+HTML/CSS/JS
+REST API: Spring
+ MVC
+Services: rules +
+ transactions
+Repositories: Spring
+ Data JPA
+H2 file database
+Cross-cutting: JWT, role and permission checks, validation, request IDs and audit logging
+ Figure 1. High-level architecture derived from the Spring modules and application configuration.
+3.5 Authentication and authorization flow
+The login route authenticates submitted credentials and returns a JWT. The client supplies that token in the
+Authorization: Bearer header. A JWT filter resolves the user and authorities and places the authenticated
+principal into the security context. URL rules require HOD, staff or student roles for their respective route groups,
+while method security checks more specific permissions. Service methods also receive the principal's user ID
+where ownership scoping is required (Choudhary, 2026).
+1. Credentials submitted
+2. Password verified
+3. JWT issued
+4. Bearer token validated
+5. Role and permission checked
+6. Service scopes records
+Figure 2. Authentication and authorization path represented by the login, JWT filter, security configuration and role-scoped services.
+3.6 Data model
+The entity model represents a shared user account and role/permission assignments, with HOD, staff or student
+profiles. Students are linked to courses and session years. Subjects belong to courses and are assigned to staff. An
+attendance header records a subject, date and session; attendance-report rows connect that header to each student
+with a present/absent status. Result rows hold exam and assignment marks for a student and subject. Separate
+staff/student leave and feedback entities preserve the differing actor context. Audit logs are stored independently
+from academic records.
+
+
+=== PDF PAGE 14 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+13
+USER / ROLE /
+ PERMISSION
+STUDENT
+STAFF
+COURSE / SESSION
+SUBJECT
+ATTENDANCE /
+ REPORT
+RESULT / LEAVE /
+ FEEDBACK
+ Figure 3. Simplified entity relationship overview; implementation contains additional fields and constraints.
+3.7 API and data boundaries
+Request DTOs accept validated input rather than binding API payloads directly to entities; response DTOs provide
+role-specific views. Collection responses use a consistent items wrapper. The controller layer handles JSON and,
+for student profile image operations, multipart requests. Uploaded files are renamed with a UUID-derived prefix,
+normalized into the configured media directory and returned as a media path. The maximum multipart request size
+is configured as 10 MB.
+3.8 Deployment configuration observed
+The application is configured to listen on port 8000. The default datasource is an H2 file database using MySQL
+compatibility mode, with Hibernate schema update enabled. Media is stored under a configurable local directory.
+CORS currently permits any origin pattern for API and media routes. The JWT signing secret uses a configuration
+fallback when the environment variable is not supplied. These choices support local development and simplify
+setup, but they should be revisited before internet-facing deployment.
+3.9 Method limitations
+The report review did not execute the application, connect a browser to a live backend, inspect production
+infrastructure or execute load, penetration or usability tests. Existing automated tests provide useful workflow and
+authorization evidence, but their presence alone does not establish production readiness. The test evidence section
+reports only the saved test summaries found in the repository.
+
+
+=== PDF PAGE 15 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+14
+CHAPTER 4
+RESULTS AND DISCUSSION
+4.1 Functional coverage by role
+The controllers expose distinct HOD, staff and student route groups. The HOD portal manages users and academic
+structures, reviews attendance and workflow requests, and queries audit history. Staff endpoints provide dashboard
+and subject/student context, attendance capture/update, result entry and personal leave/feedback operations.
+Student endpoints expose dashboard, subjects, attendance, results, leaves and feedback. A profile route is shared
+through authentication endpoints.
+Role
+Implemented API capabilities
+Boundary / permission example
+HOD
+Dashboard; CRUD for staff, students, courses, subjects and sessions;
+attendance review; student/staff leave decisions; feedback replies;
+audit-log search.
+/api/hod/** plus explicit PERM_*
+authorities
+Staff
+Dashboard and metadata; assigned student lists; attendance
+create/update; results view/save; own leave and feedback workflows.
+/api/staff/**; service receives
+authenticated staff ID
+Student
+Dashboard; subjects; own attendance and results; own leave and
+feedback workflows.
+/api/student/**; service receives
+authenticated student ID
+Authenticated
+user
+Login, logout, current profile read/update and health check.
+JWT bearer flow; profile requires
+PERM_PROFILE_SELF
+ Table 1. Role-based feature coverage visible in the REST controllers and service interfaces.
+4.2 Administrative workflows
+The HOD service provides create, update, list and delete operations for staff, students, courses, subjects and
+session years. Student creation/update supports JSON and multipart forms to accommodate profile pictures. Leave
+decisions are represented by explicit approve/reject actions; feedback review accepts a reply. Several high-impact
+operations are annotated for audit capture, including student/staff and course/subject/session changes, leave
+decisions and feedback replies. The dashboard response aggregates administrative counts and summary metrics.
+4.3 Staff and student workflows
+Staff attendance is modelled as a session-level record plus per-student status rows. The service can create
+attendance and later update records, with staff ownership and subject assignments relevant to access. Result entry
+stores separate exam and assignment marks and supports upsert behavior through the service. Student views are
+read-oriented for attendance and results, while leave and feedback are submission workflows. This division fits the
+roles but requires careful identifier-level authorization in every service method.
+4.4 Authentication and security controls
+The security configuration is stateless, uses BCrypt password encoding, inserts the JWT filter before Spring's
+username/password filter and returns structured 401/403 responses through custom handlers. Role checks are
+applied at route groups and fine-grained permission expressions at methods. Integration tests include a
+role/permission matrix. This is a solid baseline for a small institutional application. The test matrix should continue
+to cover both role denial and ownership boundaries; OWASP's object-level authorization guidance is particularly
+relevant to APIs that address records by IDs (OWASP Foundation, 2023).
+
+
+=== PDF PAGE 16 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+15
+4.5 Audit and operational visibility
+Request logging creates or accepts a constrained request ID, returns it in X-Request-ID, attaches it to the
+logging context and records method, path, status, duration and client address. Audited service methods capture an
+action, actor, resource type/ID, status and details. The aspect redacts password and token fields while formatting
+data for debug logging. Audit writes use a separate transaction so a business-operation failure can still be recorded.
+These mechanisms are useful for troubleshooting and accountability; operational deployment still needs retention,
+access control, log integrity and privacy review.
+4.6 Existing integration-test evidence
+Five Maven Surefire XML reports are present under backend/target/surefire-reports. Their suite
+summaries total 55 tests, with zero failures, errors or skips: 10 authentication/JWT tests, 7 HOD portal tests, 9
+staff/student tests, 22 authorization-matrix tests and 7 audit/logging tests. This is a repository snapshot, not a new
+test run performed during report preparation.
+Test suite
+Tests
+Failures
+Errors
+Skipped
+Authentication and JWT
+10
+0
+0
+0
+HOD portal
+7
+0
+0
+0
+Staff and student workflows
+9
+0
+0
+0
+RBAC security matrix
+22
+0
+0
+0
+Audit and logging
+7
+0
+0
+0
+Total
+55
+0
+0
+0
+ Table 2. Saved Maven Surefire suite counts in the repository at review time.
+4.7 Strengths and trade-offs
+ Area
+Observed strength
+Trade-off / follow-up
+Layering
+Controllers, services, repositories, entities and DTOs
+are separated.
+Keep authorization and validation rules consistent
+across all entry points.
+Access control
+Roles are combined with explicit permissions and
+tested with a matrix.
+Add systematic cross-user and altered-ID tests for
+every resource family.
+Auditability
+Selected domain actions and HTTP requests carry
+actor and request context.
+Define retention, integrity, operational alerting and
+privacy controls.
+Persistence
+JPA with a local file database simplifies setup.
+Choose a production database, backup plan and
+versioned schema migration.
+Configuration
+JWT and media paths can be set through environment
+variables.
+The fallback JWT secret and wildcard CORS need
+deployment-specific values.
+Media handling
+Filename normalization, generated names and size
+limits are implemented.
+Validate content type and image bytes; protect
+serving and storage operationally.
+ Table 3. Implementation strengths and the operational actions that follow from the source review.
+4.8 Important limitations
+ - The current config uses H2 file persistence and Hibernate schema auto-update; neither establishes a backup or
+ controlled migration strategy for production.
+
+
+=== PDF PAGE 17 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+16
+- A fallback JWT signing secret is present in configuration. Production must supply a high-entropy secret from a
+ protected secret store and rotate it through a planned process.
+- CORS origin patterns are wildcarded for API and media resources. Allowed origins should be narrowed to the
+ actual frontend deployment domains.
+- The media endpoint is publicly permitted at the security layer. If profile images are private, authorization-aware
+ retrieval should replace public static serving.
+- The repository contains both a Spring backend and an older Django system. Deployments should identify the
+ intended source of truth and avoid split-brain writes.
+- No formal performance, usability, privacy-impact or production-security assessment is evidenced by the
+ inspected artifacts.
+4.9 Discussion
+The implemented feature set is coherent for an academic administration prototype: it covers the central records and
+workflows and reinforces the three-role model at multiple application boundaries. Existing test artifacts show
+meaningful attention to the security matrix and audit behavior. The principal gap is operational hardening rather
+than the absence of core workflow endpoints. A production plan should set security and persistence configuration
+first, verify object-level access systematically, and then exercise the complete frontend-to-backend journey in a
+staging environment.
+
+
+=== PDF PAGE 18 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+17
+CHAPTER 5
+CONCLUSION AND RECOMMENDATIONS
+5.1 Conclusion
+The reviewed Java Spring Boot backend implements a layered REST application for role-based academic
+administration. It represents students, staff, courses, subjects, sessions, attendance, results, leave, feedback and
+audit history; separates HOD, staff and student APIs; and applies JWT authentication with role and permission
+checks. Service and repository layers organize the corresponding workflow and persistence behavior. Five saved
+integration-test reports show 55 test cases across authentication, portal workflows, authorization and audit/logging,
+with no recorded failures, errors or skips.
+The project provides a substantial functional foundation for an academic student-management portal. The evidence
+supports a source-level conclusion about implemented behavior, not a claim of production deployment or an
+independently validated security posture. The next phase should focus on configuration safety, data durability,
+ownership-boundary assurance and end-to-end operational verification.
+5.2 Recommendations
+ 1. Replace the fallback JWT secret with a deployment-managed secret of sufficient entropy. Fail startup when a
+ production profile has no valid secret; document rotation and token invalidation.
+2. Replace wildcard CORS patterns with an allowlist of deployed client origins. Confirm that media resources
+ require the intended level of authentication.
+3. Select a managed relational database for deployment, define backup/restore procedures, and introduce versioned
+ schema migrations before enabling production data.
+4. Expand authorization tests to cover cross-student and cross-staff record IDs, resource ownership,
+ role/permission combinations, and every read/write route family.
+5. Add upload allowlists based on verified content, image decoding, storage quotas and malware scanning where
+ required; keep uploaded content outside executable/web-root paths.
+6. Define structured audit retention, access control, tamper resistance and privacy rules. Avoid logging personally
+ identifiable or sensitive values beyond operational need.
+7. Run an end-to-end staging review using the actual browser client: sign in as each role, exercise representative
+ workflows, inspect network responses and confirm error handling.
+8. Document a single supported deployment path and clarify the relationship between the Spring backend and the
+ legacy Django application.
+9. After hardening, record a versioned release, dependency inventory, operational configuration and reproducible
+ build/test evidence for academic handover.
+5.3 Future work
+Future iterations can add pagination and filtering for larger record sets, richer reporting exports, notification
+delivery, configurable academic periods, and a documented API contract. Observability can be improved with
+health/readiness endpoints, metrics and alerting. A deployment profile should make production configuration
+explicit and separate it from local development defaults. These enhancements should follow measured user needs
+and institutional policy.
+
+
+=== PDF PAGE 19 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+18
+APPENDIX A
+ROLE AND PERMISSION MODEL
+The seed initializer assigns the following permission groups to the three roles. Exact permission identifiers are
+declared in PermissionName and assigned in DataInitializer (Choudhary, 2026).
+Role
+Permission identifiers and groups
+HOD
+DASHBOARD_HOD; STAFF_READ/WRITE; STUDENT_READ/WRITE; COURSE_READ/WRITE;
+SUBJECT_READ/WRITE; SESSION_READ/WRITE; ATTENDANCE_VIEW_ALL; LEAVE_REVIEW;
+FEEDBACK_REVIEW; AUDIT_READ; PROFILE_SELF.
+Staff
+DASHBOARD_STAFF; ATTENDANCE_TAKE/UPDATE; RESULT_WRITE; RESULT_READ_STAFF;
+SUBJECT_READ_OWN; LEAVE_APPLY; FEEDBACK_SUBMIT; PROFILE_SELF.
+Student
+DASHBOARD_STUDENT; SUBJECT_READ_OWN; ATTENDANCE_VIEW_OWN;
+RESULT_VIEW_OWN; LEAVE_APPLY; FEEDBACK_SUBMIT; PROFILE_SELF.
+APPENDIX B
+REPRESENTATIVE API ROUTES
+The following route families summarize controller mappings. They are representative rather than a complete
+OpenAPI specification; request DTOs and method annotations define required inputs and permissions.
+Route family
+Representative operations
+/api/login
+POST login; POST logout; GET/PUT current profile; GET health
+/api/hod
+Dashboard; staff/student CRUD; course, subject and session CRUD; attendance list/detail;
+student/staff leave review; feedback review/reply; audit-log search
+/api/staff
+Dashboard and metadata; subject student list; attendance list/create/update; results list/save; own
+leave and feedback
+/api/student
+Dashboard; subjects; attendance; results; leaves list/apply; feedback list/submit
+/api/hod/audit-logs
+GET with optional action, status, search and limit filters
+APPENDIX C
+TEST EVIDENCE AND REVIEW LIMITS
+The saved test summaries reviewed for this report are listed below. They represent the XML artifacts available in
+backend/target/surefire-reports at review time, not a fresh execution by the report author. The tests use an
+in-memory H2 configuration and Spring MockMvc integration support; this validates selected application behavior
+in a test profile but does not simulate production infrastructure.
+Evidence item
+Observed result
+Saved test reports
+Five suite XML reports; 55 tests; 0 failures; 0 errors; 0 skipped.
+Authentication
+Login, JWT and authentication suite (10 tests).
+Authorization
+Role/permission matrix suite (22 tests).
+Business workflows
+HOD (7) and staff/student (9) suite reports.
+Observability
+Audit and logging suite (7 tests).
+
+
+=== PDF PAGE 20 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+19
+Evidence item
+Observed result
+Not performed
+No fresh test run, live deployment, load test, external penetration test or user study.
+APPENDIX D
+GLOSSARY
+ Term
+Meaning in this report
+API
+Application Programming Interface; HTTP endpoints exposed by the backend.
+DTO
+Data Transfer Object; a type used to validate input or shape responses.
+HOD
+Head of Department; administrator role in this application.
+JPA
+Java Persistence API; object-relational persistence abstraction used by Spring Data JPA.
+JWT
+JSON Web Token; signed token carried by the client after authentication.
+RBAC
+Role-Based Access Control; permissions are assigned to roles and users receive roles.
+REST
+Representational State Transfer; architectural style used for HTTP resource operations.
+UUID
+Universally Unique Identifier; used as a component of stored media filenames.
+
+
+=== PDF PAGE 21 ===
+STUDENT MANAGEMENT SYSTEM
+PROJECT REPORT  |  2026-27
+ABHAY CHOUDHARY  |  TCA2409003
+20
+REFERENCES
+ Choudhary, A. (2026). Student Management System: A Full-Stack Role-Based Academic Administration and Attendance
+ Portal [Unpublished source code]. Project repository, Teerthanker Mahaveer University. Java backend source,
+configuration, frontend client and saved Maven Surefire reports.
+OWASP Foundation. (2023). OWASP API Security Top 10 - 2023: API1: Broken object level authorization.
+ https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/
+Sandhu, R., Ferraiolo, D., & Kuhn, R. (2000). The NIST model for role-based access control: Towards a unified standard. In
+ Proceedings of the Fifth ACM Workshop on Role-Based Access Control (pp. 47-63). Association for Computing
+Machinery. https://doi.org/10.1145/344287.344301
+Spring. (n.d.). Method security. Spring Security Reference. Retrieved December 10, 2026, from
+ https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+Teerthanker Mahaveer University. (2024). Standard Operating Procedure 9.0: Internship/Dissertation Reports
+ (TMU/R.O./2024-25/Adm/09; issued July 12, 2024). Registrar's Office.

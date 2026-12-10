@@ -1,0 +1,35 @@
+package com.sms.domain.enums;
+
+public enum PermissionName {
+    DASHBOARD_HOD,
+    STAFF_READ,
+    STAFF_WRITE,
+    STUDENT_READ,
+    STUDENT_WRITE,
+    COURSE_READ,
+    COURSE_WRITE,
+    SUBJECT_READ,
+    SUBJECT_WRITE,
+    SESSION_READ,
+    SESSION_WRITE,
+    ATTENDANCE_VIEW_ALL,
+    LEAVE_REVIEW,
+    FEEDBACK_REVIEW,
+    AUDIT_READ,
+    DASHBOARD_STAFF,
+    ATTENDANCE_TAKE,
+    ATTENDANCE_UPDATE,
+    RESULT_WRITE,
+    RESULT_READ_STAFF,
+    DASHBOARD_STUDENT,
+    SUBJECT_READ_OWN,
+    ATTENDANCE_VIEW_OWN,
+    RESULT_VIEW_OWN,
+    LEAVE_APPLY,
+    FEEDBACK_SUBMIT,
+    PROFILE_SELF;
+
+    public String getAuthority() {
+        return "PERM_" + name();
+    }
+}

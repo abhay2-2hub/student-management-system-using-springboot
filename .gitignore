@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 .DS_Store
+backend/target/
+backend/data/
+backend/logs/
+logs/

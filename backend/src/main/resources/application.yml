@@ -1,0 +1,26 @@
+server:
+  port: 8000
+
+spring:
+  application:
+    name: student-management-backend
+  datasource:
+    url: jdbc:h2:file:./data/smsdb;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:c21zLXNwcmluZy1ib290LWp3dC1zZWNyZXQta2V5LWZvci1zdHVkZW50LW1hbmFnZW1lbnQtc3lzdGVtLTIwMjYtZGVmYXVsdC1rZXktMTIzNDU2}
+    expiration-ms: 604800000
+  media:
+    dir: ${MEDIA_DIR:../media}

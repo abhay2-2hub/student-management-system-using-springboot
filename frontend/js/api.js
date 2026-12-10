@@ -39,7 +39,7 @@ export async function apiFetch(path, options = {}) {
   });
 
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && path !== "/login/") {
+  if (res.status === 401 && path !== "/login/" && path !== "/logout/") {
     clearSession();
     window.dispatchEvent(new CustomEvent("sms:unauthorized"));
   }
@@ -47,4 +47,12 @@ export async function apiFetch(path, options = {}) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }
   return data;
+}
+
+export async function logoutSession() {
+  try {
+    await apiFetch("/logout/", { method: "POST" }).catch(() => {});
+  } finally {
+    clearSession();
+  }
 }

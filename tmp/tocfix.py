@@ -1,0 +1,13 @@
+from pathlib import Path
+p=Path('tmp/build_sop_report.py');s=p.read_text(encoding='utf-8-sig')
+s=s.replace("['2.5 Auditability and software testing','3']","['2.5 Auditability and software testing','2']")
+s=s.replace("['2.6 Review framework','3']","['2.6 Review framework','2']")
+s=s.replace("['3.8 Deployment configuration observed','6']","['3.8 Deployment configuration observed','5']")
+s=s.replace("['3.9 Method limitations','6']","['3.9 Method limitations','5']")
+s=s.replace("['1','High-level architecture of the Spring application','8']","['1','High-level architecture of the Spring application','4']")
+s=s.replace("['2','Authentication and authorization flow','8']","['2','Authentication and authorization flow','4']")
+s=s.replace("['3','Simplified entity relationship overview','9']","['3','Simplified entity relationship overview','5']")
+s=s.replace("['1','Role-based feature coverage','10']","['1','Role-based feature coverage','6']")
+s=s.replace("['2','Saved Maven Surefire suite counts','11']","['2','Saved Maven Surefire suite counts','7']")
+s=s.replace("['3','Implementation strengths and follow-up actions','11']","['3','Implementation strengths and follow-up actions','7'],['A1','Role and permission model','10'],['A2','Representative API routes','10'],['A3','Test evidence and review limits','10']")
+p.write_text(s,encoding='utf-8')
